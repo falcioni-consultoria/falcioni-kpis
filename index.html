@@ -1,0 +1,2574 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+  <title>IndiFal</title>
+  <link rel="manifest" href="manifest.json">
+  <meta name="theme-color" content="#1A2F4A">
+  <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+  <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
+  <link rel="apple-touch-icon" href="icon-192.png">
+  <script src="https://cdn.jsdelivr.net/npm/pptxgenjs@3.12.0/dist/pptxgen.bundle.js"></script>
+  <style>
+    :root {
+      --bg:      #F0F4F8;
+      --card:    #FFFFFF;
+      --card2:   #F8FAFC;
+      --border:  #E2E8F0;
+      --primary: #1A2F4A;
+      --gold:    #C9A84C;
+      --text:    #1E293B;
+      --muted:   #64748B;
+      --bronze:  #B45309;
+      --prata:   #6B7280;
+      --ouro:    #CA8A04;
+      --fora:    #94A3B8;
+      --success: #16A34A;
+      --danger:  #DC2626;
+      --green:   #16A34A;
+    }
+    * { box-sizing:border-box; margin:0; padding:0; -webkit-tap-highlight-color:transparent; }
+    body { background:var(--bg); color:var(--text); font-family:'Segoe UI',Arial,sans-serif; min-height:100vh; font-size:15px; }
+
+    /* SPLASH */
+    #splash { position:fixed; inset:0; z-index:9999; background:var(--primary); display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .6s; }
+    #splash img { width:120px; margin-bottom:20px; border-radius:8px; background:#fff; padding:6px 12px; }
+    #splash h1 { font-size:1.7rem; color:var(--gold); letter-spacing:3px; text-transform:uppercase; }
+    #splash p  { color:rgba(255,255,255,.6); font-size:.9rem; margin-top:6px; }
+    #splash-bar-wrap { width:180px; height:3px; background:rgba(255,255,255,.2); border-radius:2px; margin-top:28px; }
+    #splash-bar { height:100%; width:0; background:var(--gold); border-radius:2px; transition:width 2s ease; }
+
+    /* LOGIN */
+    #screen-login { min-height:100vh; display:none; flex-direction:column; align-items:center; justify-content:center; padding:24px; background:linear-gradient(160deg,#f0f4f8,#dde6f0); }
+    #screen-login img.logo-login { width:140px; border-radius:10px; background:#fff; padding:10px 14px; box-shadow:0 4px 20px rgba(26,47,74,.15); margin-bottom:20px; }
+    #screen-login h1 { font-size:1.5rem; color:var(--primary); letter-spacing:2px; text-transform:uppercase; font-weight:800; }
+    #screen-login .sub { color:var(--muted); font-size:.9rem; margin:4px 0 28px; }
+    .setor-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%; max-width:380px; margin-bottom:20px; }
+    .setor-btn { padding:14px 8px; border-radius:12px; border:2px solid var(--border); background:var(--card); color:var(--muted); font-size:.85rem; font-weight:700; cursor:pointer; text-align:center; transition:all .2s; box-shadow:0 2px 8px rgba(26,47,74,.06); }
+    .setor-btn .icon { font-size:1.5rem; display:block; margin-bottom:4px; }
+    .setor-btn.active { border-color:var(--primary); color:var(--primary); background:#EFF6FF; }
+    .setor-btn.disabled { opacity:.35; cursor:default; }
+    #diretoria-switch { display:flex; }
+    .dir-sw-btn { padding:4px 12px; border-radius:999px; border:1px solid rgba(255,255,255,.45); background:rgba(255,255,255,.12); color:#fff; font-size:.78rem; font-weight:700; cursor:pointer; }
+    .dir-sw-btn.active { background:#fff; color:var(--primary); border-color:#fff; }
+    .login-box { width:100%; max-width:380px; display:flex; flex-direction:column; gap:12px; }
+    .login-box input { padding:14px 16px; border-radius:10px; border:1.5px solid var(--border); background:var(--card); color:var(--text); font-size:1rem; outline:none; box-shadow:0 1px 4px rgba(0,0,0,.06); }
+    .login-box input:focus { border-color:var(--primary); }
+    .btn-primary { padding:12px 20px; border-radius:10px; border:none; background:var(--primary); color:#fff; font-size:.95rem; font-weight:700; cursor:pointer; transition:opacity .2s; }
+    .btn-primary:hover { opacity:.88; }
+    .btn-gold { padding:10px 18px; border-radius:10px; border:none; background:linear-gradient(135deg,var(--gold),#a07830); color:#fff; font-size:.85rem; font-weight:700; cursor:pointer; transition:opacity .2s; }
+    .btn-gold:hover { opacity:.88; }
+    .login-err { color:var(--danger); font-size:.85rem; text-align:center; min-height:18px; }
+    .falcioni-footer { text-align:center; margin-top:28px; opacity:.2; }
+    .falcioni-footer img { height:20px; }
+
+    /* APP */
+    #screen-app { display:none; flex-direction:column; min-height:100vh; }
+    .app-header { position:sticky; top:0; z-index:100; background:var(--primary); display:flex; align-items:center; gap:10px; padding:11px 16px; box-shadow:0 2px 8px rgba(26,47,74,.25); }
+    .app-header .logo-h { height:34px; border-radius:6px; background:#fff; padding:3px 6px; }
+    .app-header .info { flex:1; }
+    .app-header .info h2 { font-size:1rem; color:var(--gold); font-weight:800; }
+    .app-header .info span { font-size:.72rem; color:rgba(255,255,255,.6); }
+    .mes-sel { display:flex; align-items:center; gap:6px; }
+    .mes-sel select, .mes-sel input { padding:6px 8px; border-radius:8px; border:1.5px solid rgba(255,255,255,.2); background:rgba(255,255,255,.12); color:#fff; font-size:.8rem; outline:none; }
+    .mes-sel select:focus, .mes-sel input:focus { border-color:var(--gold); }
+    .mes-sel option { background:var(--primary); }
+    .btn-logout { background:none; border:1px solid rgba(255,255,255,.25); color:rgba(255,255,255,.7); border-radius:8px; padding:6px 10px; cursor:pointer; font-size:.75rem; transition:all .2s; }
+    .btn-logout:hover { border-color:rgba(220,38,38,.5); color:#fca5a5; }
+
+    /* TABS */
+    .tabs { display:flex; background:var(--card); border-bottom:2px solid var(--border); overflow-x:auto; scrollbar-width:none; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab-btn { flex:0 0 auto; padding:13px 14px; border:none; background:none; color:var(--muted); font-size:.82rem; font-weight:600; cursor:pointer; border-bottom:2px solid transparent; margin-bottom:-2px; white-space:nowrap; transition:all .2s; }
+    .tab-btn.active { color:var(--primary); border-bottom-color:var(--primary); }
+    .tab-content { display:none; padding:16px; }
+    .tab-content.active { display:block; }
+
+    /* BADGES */
+    .badge { display:inline-block; padding:3px 9px; border-radius:20px; font-size:.72rem; font-weight:700; }
+    .badge.Ouro   { background:#FEF3C7; color:#92400E; border:1px solid #FCD34D; }
+    .badge.Prata  { background:#F1F5F9; color:#475569; border:1px solid #CBD5E1; }
+    .badge.Bronze { background:#FEF9C3; color:#78350F; border:1px solid #FDE68A; }
+    .badge.Fora   { background:#FFF1F2; color:#9F1239; border:1px solid #FECDD3; }
+    .badge.sem-dado { background:#F8FAFC; color:#CBD5E1; border:1px solid #E2E8F0; }
+
+    /* PAINEL */
+    .section-title { font-size:.78rem; color:var(--muted); text-transform:uppercase; letter-spacing:1.5px; font-weight:700; margin-bottom:12px; }
+    .kpi-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+    .kpi-grid-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:18px; }
+    .kpi-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow:0 1px 6px rgba(26,47,74,.06); }
+    .kpi-card .kpi-label { font-size:.74rem; color:var(--muted); margin-bottom:4px; line-height:1.3; }
+    .kpi-card .kpi-val   { font-size:1.8rem; font-weight:800; color:var(--primary); line-height:1; margin-bottom:6px; }
+    .kpi-card.accent { border-left:3px solid var(--gold); }
+    .kpi-card.green  { border-left:3px solid var(--green); }
+    .kpi-card.warn   { border-left:3px solid #F59E0B; }
+    .kpi-card.danger { border-left:3px solid var(--danger); }
+
+    .equipe-row { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:18px; }
+    .equipe-item { flex:1; min-width:100px; background:var(--card); border:1px solid var(--border); border-radius:12px; padding:10px 12px; box-shadow:0 1px 4px rgba(26,47,74,.04); }
+    .equipe-item .eq-label { font-size:.72rem; color:var(--muted); margin-bottom:4px; }
+    .equipe-item .eq-val   { font-size:1.1rem; font-weight:800; color:var(--primary); margin-bottom:4px; }
+
+    .consult-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:18px; }
+    @media(min-width:540px) { .consult-grid { grid-template-columns:repeat(3,1fr); } }
+    .consult-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .c-header { display:flex; align-items:center; gap:8px; margin-bottom:10px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+    .c-avatar { width:34px; height:34px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:.7rem; font-weight:700; color:var(--gold); flex-shrink:0; }
+    .c-nome { font-size:.9rem; font-weight:700; color:var(--primary); }
+    .c-ind-row { display:flex; align-items:center; justify-content:space-between; padding:5px 0; border-bottom:1px solid var(--border); font-size:.78rem; }
+    .c-ind-row:last-child { border-bottom:none; }
+    .c-ind-label { color:var(--muted); }
+
+    /* DESTAQUES */
+    .destaques-card { background:linear-gradient(135deg,var(--primary),#2d4a6b); border-radius:14px; padding:16px; margin-bottom:16px; }
+    .destaques-card .dt-title { color:var(--gold); font-size:.82rem; font-weight:700; text-transform:uppercase; letter-spacing:1px; margin-bottom:10px; }
+    .destaque-item { display:flex; gap:8px; align-items:flex-start; padding:8px 0; border-bottom:1px solid rgba(255,255,255,.1); }
+    .destaque-item:last-child { border-bottom:none; }
+    .destaque-ini { width:30px; height:30px; border-radius:50%; background:rgba(255,255,255,.12); display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; color:var(--gold); flex-shrink:0; }
+    .destaque-text { font-size:.82rem; color:rgba(255,255,255,.9); line-height:1.4; }
+    .destaque-nome { font-size:.7rem; color:rgba(255,255,255,.5); margin-top:2px; }
+
+    /* INDICADOR (Painel um-a-um) */
+    .indicador-block { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px 18px; margin-bottom:14px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .indicador-head { display:flex; justify-content:space-between; align-items:flex-start; gap:12px; }
+    .indicador-nome { font-size:1.08rem; font-weight:800; color:var(--primary); line-height:1.2; }
+    .indicador-nomes { font-size:.82rem; color:var(--muted); margin-top:4px; line-height:1.45; }
+    .indicador-valores { display:flex; flex-direction:column; align-items:flex-end; gap:5px; flex-shrink:0; }
+    .indicador-val { font-size:1.7rem; font-weight:800; color:var(--primary); line-height:1; }
+    .indicador-plano-wrap { border-top:1px dashed var(--border); padding-top:10px; margin-top:12px; }
+    .indicador-plano-label { font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:1px; font-weight:700; margin-bottom:6px; }
+    .btn-add-plano { background:none; border:1.5px dashed var(--border); color:var(--muted); border-radius:8px; padding:9px; cursor:pointer; font-size:.82rem; width:100%; text-align:center; transition:all .2s; }
+    .btn-add-plano:hover { border-color:var(--primary); color:var(--primary); }
+    .indicador-plano-card { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:10px 12px; }
+    /* Acompanhamento de planos (status) */
+    .st-chip { display:inline-block; font-size:.7rem; font-weight:700; border-radius:20px; padding:2px 9px; border:1px solid transparent; }
+    .st-executado{ background:#DCFCE7; color:#166534; } .st-parcial{ background:#FEF3C7; color:#92400E; } .st-nao_executado{ background:#FEE2E2; color:#991B1B; } .st-pendente{ background:#F1F5F9; color:#64748B; }
+    .acomp-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .acomp-card.origem { border-left:4px solid var(--gold); }
+    .acomp-head { display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; }
+    .acomp-ind { font-size:.95rem; font-weight:800; color:var(--primary); }
+    .acomp-meta { font-size:.72rem; color:var(--muted); }
+    .st-btns { display:flex; flex-wrap:wrap; gap:6px; margin:10px 0 8px; }
+    .st-btn { font-size:.76rem; font-weight:700; border:1.5px solid var(--border); background:var(--card2); color:var(--muted); border-radius:8px; padding:5px 10px; cursor:pointer; }
+    .st-btn.sel.executado{ background:#16A34A; color:#fff; border-color:#16A34A; } .st-btn.sel.parcial{ background:#D97706; color:#fff; border-color:#D97706; } .st-btn.sel.nao_executado{ background:#DC2626; color:#fff; border-color:#DC2626; } .st-btn.sel.pendente{ background:#64748B; color:#fff; border-color:#64748B; }
+    .acomp-resumo { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:14px; }
+    .acomp-resumo .rz { flex:1; min-width:80px; text-align:center; background:var(--card); border:1px solid var(--border); border-radius:10px; padding:8px 6px; }
+    .acomp-rz-n { font-size:1.3rem; font-weight:800; color:var(--primary); } .acomp-rz-l { font-size:.68rem; color:var(--muted); }
+    /* Detalhe rico do indicador (relatório robusto) */
+    .ind-detalhe { margin-top:12px; border-top:1px solid var(--border); padding-top:10px; display:flex; flex-direction:column; gap:8px; }
+    .ind-det-row { font-size:.84rem; line-height:1.5; }
+    .ind-det-lbl { font-size:.72rem; text-transform:uppercase; letter-spacing:.5px; color:var(--gold); font-weight:700; display:block; margin-bottom:2px; }
+    .ind-det-val { color:var(--text); }
+    .ind-chips { display:flex; flex-wrap:wrap; gap:5px; margin-top:3px; }
+    .ind-chip { font-size:.76rem; background:var(--card2); border:1px solid var(--border); color:var(--text); border-radius:14px; padding:3px 9px; }
+    .ind-resp { background:var(--card2); border:1px solid var(--border); border-radius:10px; padding:8px 10px; margin-top:5px; }
+    .ind-resp-nota { display:inline-block; min-width:26px; text-align:center; background:var(--primary); color:var(--gold); font-weight:800; font-size:.76rem; border-radius:8px; padding:2px 6px; margin-right:7px; }
+    .ind-resp-txt { font-size:.8rem; color:var(--text); line-height:1.45; }
+
+    /* DASHBOARD BI */
+    .bi-kpi-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:10px; }
+    @media(min-width:560px){ .bi-kpi-grid { grid-template-columns:repeat(3,1fr); } }
+    .bi-kpi { background:var(--card); border:1px solid var(--border); border-left:5px solid var(--border); border-radius:12px; padding:12px 14px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .bi-kpi.Ouro{ border-left-color:var(--ouro); } .bi-kpi.Prata{ border-left-color:var(--prata); } .bi-kpi.Bronze{ border-left-color:var(--bronze); } .bi-kpi.Fora{ border-left-color:var(--danger); } .bi-kpi.sem-dado{ border-left-color:var(--border); }
+    .bi-kpi-lbl { font-size:.8rem; color:var(--muted); font-weight:600; line-height:1.3; margin-bottom:6px; min-height:2.1em; }
+    .bi-kpi-val { font-size:1.6rem; font-weight:800; color:var(--primary); line-height:1; margin-bottom:8px; }
+    /* Selo de status (Ouro/Prata/...) grande e destacado no Dashboard */
+    .bi-kpi .badge { display:block; width:100%; text-align:center; font-size:1.35rem; padding:10px 8px; border-radius:12px; box-shadow:0 2px 6px rgba(26,47,74,.15); letter-spacing:.3px; }
+    .bi-chart-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px 16px; margin-bottom:12px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .bi-chart-head { display:flex; justify-content:space-between; align-items:baseline; margin-bottom:8px; }
+    .bi-chart-nome { font-size:.92rem; font-weight:800; color:var(--primary); }
+    .bi-chart-meta { font-size:.72rem; color:var(--muted); }
+    .bi-tabela { width:100%; border-collapse:collapse; font-size:.8rem; min-width:640px; }
+    .bi-tabela th { background:var(--card2); color:var(--muted); padding:8px 9px; text-align:center; border-bottom:2px solid var(--border); white-space:nowrap; font-size:.74rem; position:sticky; left:auto; }
+    .bi-tabela th:first-child, .bi-tabela td:first-child { text-align:left; font-weight:700; white-space:nowrap; }
+    .bi-tabela td { padding:7px 9px; border-bottom:1px solid var(--border); text-align:center; }
+    .bi-cell { display:inline-block; padding:2px 7px; border-radius:6px; font-weight:700; font-size:.76rem; }
+    .bi-cell.Ouro{ background:#FEF3C7; color:#92400E; } .bi-cell.Prata{ background:#F1F5F9; color:#475569; } .bi-cell.Bronze{ background:#FEF9C3; color:#78350F; } .bi-cell.Fora{ background:#FFF1F2; color:#9F1239; } .bi-cell.sem-dado{ color:#CBD5E1; }
+
+    /* DASHBOARD (legado) */
+    .dash-chart-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:14px; box-shadow:0 1px 6px rgba(26,47,74,.05); }
+    .dash-chart-title { font-size:.82rem; font-weight:700; color:var(--primary); margin-bottom:12px; display:flex; justify-content:space-between; align-items:center; }
+    .chart-legend { display:flex; gap:12px; flex-wrap:wrap; font-size:.72rem; color:var(--muted); }
+    .chart-legend span::before { content:'—'; margin-right:4px; }
+    .dash-rank-row { display:flex; align-items:center; gap:10px; padding:9px 0; border-bottom:1px solid var(--border); }
+    .dash-rank-row:last-child { border-bottom:none; }
+    .dash-rank-pos { font-size:.8rem; font-weight:700; color:var(--muted); min-width:20px; }
+    .dash-rank-avatar { width:30px; height:30px; border-radius:50%; background:var(--primary); display:flex; align-items:center; justify-content:center; font-size:.65rem; font-weight:700; color:var(--gold); flex-shrink:0; }
+    .dash-rank-nome { flex:1; font-size:.85rem; font-weight:700; color:var(--text); }
+    .dash-rank-vals { font-size:.75rem; color:var(--muted); text-align:right; line-height:1.5; }
+    .dash-rank-bar-wrap { height:6px; background:var(--border); border-radius:3px; overflow:hidden; margin-top:3px; min-width:60px; }
+    .dash-rank-bar { height:100%; border-radius:3px; background:var(--gold); transition:width .6s ease; }
+    .dash-annual-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin-bottom:14px; }
+    .dash-annual-card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:12px; text-align:center; }
+    .dash-annual-label { font-size:.72rem; color:var(--muted); margin-bottom:4px; }
+    .dash-annual-val   { font-size:1.4rem; font-weight:800; color:var(--primary); }
+    .dash-annual-sub   { font-size:.7rem; color:var(--muted); margin-top:2px; }
+
+    /* LANÇAMENTO */
+    .lanc-section { background:var(--card); border:1px solid var(--border); border-radius:14px; margin-bottom:10px; overflow:hidden; box-shadow:0 1px 4px rgba(26,47,74,.04); }
+    .lanc-section-header { display:flex; align-items:center; justify-content:space-between; padding:13px 16px; cursor:pointer; user-select:none; }
+    .lsh-title { font-size:.92rem; font-weight:700; color:var(--primary); display:flex; align-items:center; gap:8px; }
+    .lsh-chev  { color:var(--muted); transition:transform .2s; }
+    .lanc-section.open .lsh-chev { transform:rotate(180deg); }
+    .lanc-section-body { display:none; padding:0 16px 16px; border-top:1px solid var(--border); }
+    .lanc-section.open .lanc-section-body { display:block; }
+    .form-group { margin-bottom:12px; }
+    .form-group label { display:block; font-size:.78rem; color:var(--muted); margin-bottom:5px; font-weight:600; }
+    .form-group input, .form-group select, .form-group textarea { width:100%; padding:10px 12px; border-radius:8px; border:1.5px solid var(--border); background:var(--card2); color:var(--text); font-size:.9rem; outline:none; font-family:inherit; }
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus { border-color:var(--primary); }
+    .form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+    .form-row-3 { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; }
+    .btn-lancar { display:block; width:100%; padding:16px; border:none; border-radius:12px; background:var(--primary); color:#fff; font-size:1rem; font-weight:800; cursor:pointer; text-align:center; margin-top:10px; }
+    .btn-lancar:hover { opacity:.88; }
+    .nota-sat-row { display:flex; gap:8px; align-items:center; margin-bottom:8px; }
+    .nota-sat-row input.nota-num { width:72px; padding:8px; border-radius:8px; border:1.5px solid var(--border); background:var(--card2); color:var(--text); font-size:.9rem; outline:none; text-align:center; }
+    .nota-sat-row input.nota-cli { flex:1; padding:8px; border-radius:8px; border:1.5px solid var(--border); background:var(--card2); color:var(--text); font-size:.9rem; outline:none; }
+    .btn-remove-nota { background:none; border:1px solid #FCA5A5; color:var(--danger); border-radius:6px; padding:5px 8px; cursor:pointer; font-size:.8rem; flex-shrink:0; }
+    .btn-add-nota { background:none; border:1.5px dashed var(--border); color:var(--muted); border-radius:8px; padding:9px; cursor:pointer; font-size:.85rem; width:100%; text-align:center; transition:all .2s; margin-bottom:10px; }
+    .btn-add-nota:hover { border-color:var(--primary); color:var(--primary); }
+    .sat-media-live { text-align:center; padding:10px; background:var(--card2); border-radius:8px; border:1px solid var(--border); font-size:.85rem; color:var(--muted); }
+    .sat-media-live strong { color:var(--primary); font-size:1.05rem; }
+
+    /* PLANOS */
+    .plano-card { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 1px 4px rgba(26,47,74,.04); }
+    .plano-card-header { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+    .plano-indicador { font-size:.78rem; font-weight:700; color:var(--primary); background:#EFF6FF; border:1px solid #BFDBFE; padding:3px 10px; border-radius:20px; }
+    .plano-periodo { font-size:.75rem; color:var(--muted); }
+    .plano-row { display:flex; gap:6px; margin-bottom:5px; font-size:.82rem; }
+    .pr-label { color:var(--gold); font-weight:700; min-width:52px; flex-shrink:0; }
+    .pr-val   { color:var(--text); line-height:1.4; }
+    .plano-footer { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; border-top:1px solid var(--border); padding-top:8px; }
+    .plano-who  { font-size:.75rem; background:#F0FDF4; border:1px solid #BBF7D0; color:#166534; padding:2px 8px; border-radius:20px; }
+    .plano-when { font-size:.75rem; background:#F0F9FF; border:1px solid #BAE6FD; color:#075985; padding:2px 8px; border-radius:20px; }
+    .btn-del-plano { background:none; border:none; color:#FCA5A5; cursor:pointer; font-size:1rem; padding:2px 6px; opacity:.6; }
+    .btn-del-plano:hover { opacity:1; }
+
+    /* HISTÓRICO */
+    .hist-toggle { display:flex; gap:8px; margin-bottom:14px; }
+    .htog-btn { flex:1; padding:10px; border-radius:10px; border:1.5px solid var(--border); background:var(--card); color:var(--muted); font-size:.85rem; font-weight:600; cursor:pointer; transition:all .2s; }
+    .htog-btn.active { border-color:var(--primary); color:var(--primary); background:#EFF6FF; }
+    .hist-table-wrap { overflow-x:auto; }
+    .hist-table { width:100%; border-collapse:collapse; font-size:.8rem; min-width:600px; }
+    .hist-table th { background:var(--card2); color:var(--muted); padding:9px 10px; text-align:left; border-bottom:2px solid var(--border); white-space:nowrap; font-size:.76rem; }
+    .hist-table td { padding:8px 10px; border-bottom:1px solid var(--border); }
+    .hist-table tr:hover td { background:var(--card2); }
+    .hist-diario-sel { display:flex; gap:8px; align-items:center; margin-bottom:12px; }
+    .hist-diario-sel select, .hist-diario-sel input { padding:8px 10px; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text); font-size:.85rem; outline:none; }
+
+    /* CONFIG */
+    .config-section { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; margin-bottom:12px; }
+    .config-section h4 { color:var(--primary); font-size:.9rem; margin-bottom:14px; border-bottom:1px solid var(--border); padding-bottom:8px; }
+
+    /* MODAL */
+    .modal-bg { position:fixed; inset:0; background:rgba(26,47,74,.5); z-index:500; display:none; align-items:flex-end; justify-content:center; backdrop-filter:blur(2px); }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--card); border-radius:20px 20px 0 0; padding:24px 20px; width:100%; max-width:520px; max-height:90vh; overflow-y:auto; box-shadow:0 -8px 40px rgba(26,47,74,.2); }
+    .modal h3 { font-size:1.1rem; color:var(--primary); margin-bottom:16px; font-weight:800; }
+    .modal-actions { display:flex; gap:10px; margin-top:20px; }
+    .btn-cancel { flex:1; padding:12px; border-radius:8px; border:1.5px solid var(--border); background:none; color:var(--muted); cursor:pointer; font-size:.9rem; font-weight:600; }
+
+    /* UTILS */
+    .loading { text-align:center; padding:40px; color:var(--muted); font-size:.9rem; }
+    .spinner { width:28px; height:28px; border:3px solid var(--border); border-top-color:var(--primary); border-radius:50%; animation:spin .8s linear infinite; margin:0 auto 12px; }
+    @keyframes spin { to { transform:rotate(360deg); } }
+    .empty { text-align:center; padding:40px 16px; color:var(--muted); font-size:.9rem; }
+    .empty .e-icon { font-size:2.2rem; margin-bottom:10px; }
+    #toast { position:fixed; bottom:24px; left:50%; transform:translateX(-50%); background:var(--primary); color:#fff; padding:10px 20px; border-radius:20px; font-size:.85rem; z-index:9000; opacity:0; transition:opacity .3s; pointer-events:none; white-space:nowrap; box-shadow:0 4px 20px rgba(26,47,74,.3); }
+    #toast.show { opacity:1; }
+  </style>
+</head>
+<body>
+
+<!-- SPLASH -->
+<div id="splash">
+  <img src="Falcioni.jpg" alt="Falcioni" onerror="this.style.display='none'">
+  <h1>IndiFal</h1>
+  <p>Sistema de Indicadores</p>
+  <div id="splash-bar-wrap"><div id="splash-bar"></div></div>
+</div>
+
+<!-- LOGIN -->
+<div id="screen-login">
+  <img class="logo-login" src="Falcioni.jpg" alt="Falcioni" onerror="this.style.display='none'">
+  <h1>IndiFal</h1>
+  <p class="sub">Sistema de Indicadores de Desempenho</p>
+  <div class="setor-grid">
+    <button class="setor-btn active" onclick="selSetor('consultoria',this)"><span class="icon">📊</span>Consultoria</button>
+    <button class="setor-btn" onclick="selSetor('comercial',this)"><span class="icon">💼</span>Comercial</button>
+    <button class="setor-btn" onclick="selSetor('marketing',this)"><span class="icon">📣</span>Marketing</button>
+    <button class="setor-btn" onclick="selSetor('diretoria',this)"><span class="icon">👑</span>Diretoria</button>
+  </div>
+  <div class="login-box">
+    <input type="password" id="inp-senha" placeholder="Senha de acesso" onkeydown="if(event.key==='Enter')login()">
+    <button class="btn-primary" style="padding:14px" onclick="login()">Entrar</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+  <div class="falcioni-footer"><img src="Falcioni.jpg" alt="Falcioni"></div>
+</div>
+
+<!-- APP -->
+<div id="screen-app">
+  <div class="app-header">
+    <img class="logo-h" src="Falcioni.jpg" alt="F" onerror="this.style.display='none'">
+    <div class="info"><h2>IndiFal</h2>
+      <span id="app-setor-label">Consultoria</span>
+      <div id="diretoria-switch" style="display:none;gap:6px;margin-top:5px;flex-wrap:wrap">
+        <button type="button" data-setor="consultoria" onclick="trocarSetorDiretoria('consultoria')" class="dir-sw-btn">Consultoria</button>
+        <button type="button" data-setor="comercial" onclick="trocarSetorDiretoria('comercial')" class="dir-sw-btn">Comercial</button>
+        <button type="button" data-setor="marketing" onclick="trocarSetorDiretoria('marketing')" class="dir-sw-btn">Marketing</button>
+      </div>
+    </div>
+    <div class="mes-sel">
+      <select id="sel-mes" onchange="carregarDados()">
+        <option value="1">Jan</option><option value="2">Fev</option><option value="3">Mar</option>
+        <option value="4">Abr</option><option value="5">Mai</option><option value="6">Jun</option>
+        <option value="7">Jul</option><option value="8">Ago</option><option value="9">Set</option>
+        <option value="10">Out</option><option value="11">Nov</option><option value="12">Dez</option>
+      </select>
+      <input type="number" id="sel-ano" value="2026" min="2024" max="2030" onchange="carregarDados()" style="width:64px">
+    </div>
+    <button class="btn-logout" onclick="logout()">Sair</button>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('painel',this)">📊 Painel</button>
+    <button class="tab-btn" onclick="showTab('dashboard',this)">📈 Dashboard</button>
+    <button class="tab-btn" onclick="showTab('acomp',this)">✅ Acompanhamento</button>
+    <button class="tab-btn" onclick="showTab('lancar',this)">📋 Lançar</button>
+    <button class="tab-btn" onclick="showTab('historico',this)">📅 Histórico</button>
+    <button class="tab-btn" onclick="showTab('config',this)">⚙️ Config</button>
+  </div>
+
+  <!-- PAINEL -->
+  <div id="tab-painel" class="tab-content active">
+    <div id="painel-loading" class="loading"><div class="spinner"></div>Carregando...</div>
+    <div id="painel-body" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;flex-wrap:wrap">
+        <p class="section-title" id="indicadores-titulo" style="margin:0">Indicadores</p>
+        <button class="btn-gold" onclick="gerarPPT()">📊 Gerar Apresentação (PPT)</button>
+      </div>
+      <div id="indicadores-lista"></div>
+
+      <div id="outros-planos-section" style="display:none">
+        <p class="section-title" style="margin-top:16px">📋 Outros Planos</p>
+        <div id="outros-planos-lista"></div>
+      </div>
+
+      <div id="consultora-destaques-wrap">
+        <p class="section-title" style="margin-top:16px" id="grade-pessoa-titulo">Indicadores por Consultora</p>
+        <div id="grade-satisfacao-nota"></div>
+        <div class="consult-grid" id="consult-grid"></div>
+
+        <div id="destaques-section" style="display:none">
+          <p class="section-title" style="margin-top:16px">⭐ Destaques do Mês</p>
+          <div class="destaques-card">
+            <div class="dt-title">🏆 Destaques</div>
+            <div id="destaques-lista"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+    <div id="painel-empty" class="empty" style="display:none">
+      <div class="e-icon">📋</div>
+      <p>Sem lançamento para este mês.<br>Vá em <strong>Lançar</strong> para registrar os dados.</p>
+    </div>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="tab-dashboard" class="tab-content">
+    <div id="dash-loading" class="loading"><div class="spinner"></div>Carregando dashboard...</div>
+    <div id="dash-body" style="display:none">
+      <p class="section-title" id="dash-kpis-titulo">KPIs do mês</p>
+      <div class="bi-kpi-grid" id="dash-kpis"></div>
+
+      <p class="section-title" style="margin-top:18px">Evolução no ano</p>
+      <div id="dash-charts"></div>
+
+      <p class="section-title" style="margin-top:18px">Resumo anual</p>
+      <div style="overflow-x:auto"><div id="dash-tabela"></div></div>
+    </div>
+    <div id="dash-empty" class="empty" style="display:none">
+      <div class="e-icon">📈</div><p>Sem dados para exibir no dashboard.</p>
+    </div>
+  </div>
+
+  <!-- ACOMPANHAMENTO -->
+  <div id="tab-acomp" class="tab-content">
+    <p class="section-title">Acompanhamento de Planos de Ação</p>
+    <div class="hist-diario-sel" style="margin-bottom:6px">
+      <select id="acomp-mes" onchange="renderAcompanhamento()">
+        <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+        <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+        <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+        <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+      </select>
+      <input type="number" id="acomp-ano" value="2026" min="2024" max="2030" style="width:72px" onchange="renderAcompanhamento()">
+    </div>
+    <div id="acomp-resumo"></div>
+    <div id="acomp-pendentes"></div>
+    <div id="acomp-mes-lista"></div>
+  </div>
+
+  <!-- LANÇAR -->
+  <div id="tab-lancar" class="tab-content">
+    <!-- Período (comum a todos os setores) -->
+    <div class="lanc-section open">
+      <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">🗓️ Período</span><span class="lsh-chev">▼</span></div>
+      <div class="lanc-section-body">
+        <div class="form-row" style="margin-top:12px">
+          <div class="form-group"><label>Mês</label>
+            <select id="l-mes" onchange="carregarParaEditarSeExistir()">
+              <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+              <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+              <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+              <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+            </select>
+          </div>
+          <div class="form-group"><label>Ano</label><input type="number" id="l-ano" value="2026" min="2024" max="2030" onchange="carregarParaEditarSeExistir()"></div>
+        </div>
+        <p style="font-size:.78rem;color:var(--muted);margin-top:8px" id="lancar-modo-aviso">Novo lançamento — se já existir dado salvo para este mês, ele será carregado aqui para edição.</p>
+      </div>
+    </div>
+
+    <!-- Dados Gerais — Consultoria -->
+    <div id="lancar-consultoria-fields">
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">📋 Dados Gerais</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-row" style="margin-top:12px">
+            <div class="form-group"><label>Horas Previstas</label><input type="text" id="l-horas-prev" placeholder="Ex: 292h23m" oninput="atualizarControleHoras()"></div>
+            <div class="form-group"><label>Horas Executadas</label><input type="text" id="l-horas-exec" placeholder="Ex: 286h05m" oninput="atualizarControleHoras()"></div>
+          </div>
+          <div class="sat-media-live" id="controle-horas-live" style="margin-bottom:12px">Preencha previstas e executadas pra calcular o Controle de Horas</div>
+          <div class="form-group"><label>Clientes que Iniciaram</label><input type="number" id="l-iniciaram" placeholder="Ex: 22" min="0"></div>
+          <div class="form-row-3">
+            <div class="form-group"><label>Clientes Novos</label><input type="number" id="l-clientes" placeholder="Ex: 2" min="0"></div>
+            <div class="form-group"><label>Horas Excedentes (qtd)</label><input type="number" id="l-excederam" placeholder="Ex: 9" min="0"></div>
+            <div class="form-group"><label>Horas Pendentes (qtd)</label><input type="number" id="l-pendentes" placeholder="Ex: 10" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Meta Clientes Atingida (qtd)</label><input type="number" id="l-meta-qtd" placeholder="Ex: 7" min="0"></div>
+            <div class="form-group"><label>Total de Clientes Ativos</label><input type="number" id="l-total-cli" placeholder="Ex: 11" min="0"></div>
+          </div>
+          <div class="form-group">
+            <label>Clientes que bateram meta — cliente + tipo de meta</label>
+            <div id="meta-cli-itens"></div>
+            <button type="button" class="btn-add-plano" onclick="addMetaCliItem()" style="margin-top:4px">+ Adicionar cliente</button>
+            <datalist id="meta-tipos"><option value="Faturamento"></option><option value="Call Center"></option><option value="Executados no prazo"></option></datalist>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Novos — Nomes dos Clientes</label><input type="text" id="l-novos-nomes" placeholder="Ex: Padaria, OFEBAS..."></div>
+            <div class="form-group"><label>Finalizados (qtd)</label><input type="number" id="l-finalizados" placeholder="0" min="0"></div>
+          </div>
+          <div class="form-group"><label>Finalizados — Nomes</label><input type="text" id="l-finalizados-nomes" placeholder="Ex: Clínica de Olhos, Araruna..."></div>
+          <div class="form-group">
+            <label>Indicações — cliente indicou → cliente indicado → fechou?</label>
+            <div id="indic-itens"></div>
+            <button type="button" class="btn-add-plano" onclick="addIndicItem('indic-itens')" style="margin-top:4px">+ Adicionar indicação</button>
+          </div>
+          <div class="form-group"><label>Horas Excedentes — Nomes</label><input type="text" id="l-excederam-nomes" placeholder="Ex: Albano, Betinho, Colorado..."></div>
+          <div class="form-group"><label>Horas Pendentes — Nomes</label><input type="text" id="l-pendentes-nomes" placeholder="Ex: PJR, Dr. Pedro, Expack..."></div>
+        </div>
+      </div>
+
+      <!-- Por consultora -->
+      <div id="consult-sections"></div>
+
+      <!-- Destaques -->
+      <div class="lanc-section">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">⭐ Destaques do Mês</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-group" style="margin-top:12px;border-bottom:1px solid var(--border);padding-bottom:12px">
+            <label style="color:var(--gold);font-weight:700">🏢 Consultoria (geral)</label>
+            <input type="text" id="dt-consultoria" placeholder="Destaque geral da consultoria no mês">
+          </div>
+          <div id="destaques-form"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dados Gerais — Comercial -->
+    <div id="lancar-comercial-fields" style="display:none">
+      <!-- Por vendedora (gerado dinamicamente) -->
+      <div id="comercial-vend-sections"></div>
+      <!-- Ocorrências (equipe) -->
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">⚠️ Ocorrências (equipe)</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-group" style="margin-top:12px"><label>Ocorrências no mês (qtd)</label><input type="number" id="l-com-ocorrencias" placeholder="Ex: 0" min="0"></div>
+        </div>
+      </div>
+      <!-- Indicações (equipe) -->
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">🤝 Indicações</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-group" style="margin-top:12px">
+            <label>Indicações — cliente indicou → cliente indicado → fechou?</label>
+            <div id="com-indic-itens"></div>
+            <button type="button" class="btn-add-plano" onclick="addIndicItem('com-indic-itens')" style="margin-top:4px">+ Adicionar indicação</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Dados Gerais — Marketing (só de equipe) -->
+    <div id="lancar-marketing-fields" style="display:none">
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">🗓️ Planejamento</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-row" style="margin-top:12px">
+            <div class="form-group"><label>Story — Planejado (qtd)</label><input type="number" id="l-mkt-story-plan" placeholder="Ex: 15" min="0"></div>
+            <div class="form-group"><label>Story — Executado (qtd)</label><input type="number" id="l-mkt-story-exec" placeholder="Ex: 14" min="0"></div>
+          </div>
+          <div class="form-row">
+            <div class="form-group"><label>Feed — Planejado (qtd)</label><input type="number" id="l-mkt-feed-plan" placeholder="Ex: 57" min="0"></div>
+            <div class="form-group"><label>Feed — Executado (qtd)</label><input type="number" id="l-mkt-feed-exec" placeholder="Ex: 43" min="0"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">👁️ Visualizações</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-row-3" style="margin-top:12px">
+            <div class="form-group"><label>Total de postagens no mês</label><input type="number" id="l-mkt-vis-postagens" placeholder="Ex: 11" min="0" oninput="atualizarVisLive()"></div>
+            <div class="form-group"><label>Meta (70% do total)</label><input type="number" id="l-mkt-vis-meta" placeholder="auto" readonly tabindex="-1" style="background:var(--card2);opacity:.9"></div>
+            <div class="form-group"><label>Entregue (bateram 1.500 views)</label><input type="number" id="l-mkt-vis-entregou" placeholder="Ex: 3" min="0" oninput="atualizarVisLive()"></div>
+          </div>
+          <div class="sat-media-live" id="mkt-vis-live" style="margin-top:4px">Preencha o total de postagens para ver a meta e o %</div>
+          <div class="form-group">
+            <label>🎨 Artes / imagens do mês (pode adicionar várias)</label>
+            <input type="file" accept="image/*" multiple id="dt-foto-mktarte" onchange="onDestaquePhoto('mktarte',this)" style="font-size:.8rem;width:100%;margin-top:6px">
+            <div id="dt-fotos-mktarte" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+          </div>
+        </div>
+      </div>
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">⏱️ Tempo de Resposta</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-group" style="margin-top:12px"><label>Ocorrências de falha de resposta (qtd)</label><input type="number" id="l-mkt-tempo-qtd" placeholder="Ex: 0" min="0"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-mkt-tempo-desc" placeholder="Ex: Sem ocorrência"></div>
+        </div>
+      </div>
+      <div class="lanc-section open">
+        <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">⚠️ Ocorrências</span><span class="lsh-chev">▼</span></div>
+        <div class="lanc-section-body">
+          <div class="form-group" style="margin-top:12px"><label>Ocorrências no mês (qtd)</label><input type="number" id="l-mkt-ocor-qtd" placeholder="Ex: 0" min="0"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-mkt-ocor-desc" placeholder="Ex: Sem ocorrência"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Satisfação (Consultoria/Comercial) -->
+    <div class="lanc-section open" id="lancar-satisfacao-sec">
+      <div class="lanc-section-header" onclick="toggleSection(this)"><span class="lsh-title">⭐ Satisfação do Cliente</span><span class="lsh-chev">▼</span></div>
+      <div class="lanc-section-body">
+        <p style="font-size:.82rem;color:var(--muted);margin:12px 0 12px">Adicione a nota de cada cliente avaliador (0 a 10). A média é automática.</p>
+        <div style="display:flex;gap:6px;margin-bottom:6px;font-size:.74rem;color:var(--muted);padding:0 2px">
+          <span style="width:72px;text-align:center">Nota</span><span style="flex:1">Cliente (opcional)</span>
+        </div>
+        <div id="sat-lista"></div>
+        <button class="btn-add-nota" onclick="addNotaSat()">+ Adicionar avaliação</button>
+        <div class="sat-media-live" id="sat-media-live">Adicione notas para ver a média</div>
+      </div>
+    </div>
+
+    <button class="btn-lancar" onclick="salvarLancamento()">💾 Salvar Lançamento</button>
+  </div>
+
+  <!-- HISTÓRICO -->
+  <div id="tab-historico" class="tab-content">
+    <div class="hist-toggle">
+      <button class="htog-btn active" onclick="switchHist('mensal',this)">📅 Mensal</button>
+      <button class="htog-btn" onclick="switchHist('diario',this)">📋 Lançamentos</button>
+    </div>
+    <div id="hist-mensal">
+      <div style="overflow-x:auto"><div id="hist-mensal-tabela"></div></div>
+    </div>
+    <div id="hist-diario" style="display:none">
+      <div class="hist-diario-sel">
+        <select id="h-mes" onchange="renderLancamentos()">
+          <option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option>
+          <option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option>
+          <option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option>
+          <option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option>
+        </select>
+        <input type="number" id="h-ano" value="2026" min="2024" max="2030" style="width:72px" onchange="renderLancamentos()">
+      </div>
+      <div id="lanc-lista"></div>
+    </div>
+  </div>
+
+  <!-- CONFIG -->
+  <div id="tab-config" class="tab-content">
+    <div class="config-section">
+      <h4>🔑 Senha de Acesso</h4>
+      <div class="form-group"><label id="nova-senha-label">Nova senha</label><input type="password" id="nova-senha-consultoria" placeholder="Nova senha"></div>
+      <button class="btn-primary" onclick="salvarSenhas()" style="padding:10px 20px">Salvar Senha</button>
+    </div>
+    <div class="config-section" id="config-cafe-link" style="display:none">
+      <h4>☕ Link da planilha de Cafés</h4>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">Cole o link uma vez — ele é usado automaticamente em todos os meses do Comercial.</p>
+      <div class="form-group"><input type="url" id="cafe-link-input" placeholder="https://docs.google.com/spreadsheets/..."></div>
+      <button class="btn-primary" onclick="salvarCafeLink()" style="padding:10px 20px">Salvar Link</button>
+    </div>
+    <div class="config-section">
+      <h4>🎯 Metas Individuais</h4>
+      <div id="config-metas-ind"></div>
+      <button class="btn-primary" onclick="salvarMetas()" style="padding:10px 20px;margin-top:12px">Salvar Metas</button>
+    </div>
+    <div class="config-section">
+      <h4>🎯 Metas Equipe</h4>
+      <div id="config-metas-eq"></div>
+      <button class="btn-primary" onclick="salvarMetasEq()" style="padding:10px 20px;margin-top:12px">Salvar Metas Equipe</button>
+    </div>
+    <div class="config-section">
+      <h4>🔗 API Power BI</h4>
+      <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">URL Web Connector — Lançamentos Consultoria:</p>
+      <div id="api-url" style="background:var(--card2);padding:10px;border-radius:8px;font-size:.68rem;color:var(--muted);word-break:break-all;border:1px solid var(--border)"></div>
+      <button onclick="copiarApi()" style="margin-top:8px;background:none;border:1.5px solid var(--border);color:var(--muted);border-radius:8px;padding:6px 14px;cursor:pointer;font-size:.8rem">📋 Copiar</button>
+    </div>
+    <div class="config-section">
+      <h4>🔒 Área Gerencial</h4>
+      <div id="admin-locked">
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:10px">Acesso restrito — editar indicadores e colaboradoras.</p>
+        <div class="form-group"><input type="password" id="inp-senha-admin" placeholder="Senha gerencial" onkeydown="if(event.key==='Enter')desbloquearAdmin()"></div>
+        <button class="btn-primary" onclick="desbloquearAdmin()" style="padding:10px 20px">Desbloquear</button>
+        <div class="login-err" id="admin-err"></div>
+      </div>
+      <div id="admin-unlocked" style="display:none">
+        <div class="form-group"><label>Nova senha gerencial</label><input type="password" id="nova-senha-admin" placeholder="Nova senha"></div>
+        <button class="btn-primary" onclick="salvarSenhaAdmin()" style="padding:10px 20px;margin-bottom:20px">Salvar Senha Gerencial</button>
+
+        <h4>🧩 Editor de Indicadores</h4>
+        <div id="admin-indicadores-lista"></div>
+        <button class="btn-primary" onclick="salvarIndicadoresAdmin()" style="padding:10px 20px;margin:12px 0 24px">Salvar Indicadores</button>
+
+        <h4>👥 Colaboradoras</h4>
+        <div id="admin-colab-lista"></div>
+        <button class="btn-gold" onclick="adicionarColabRow()" style="margin-top:8px">+ Adicionar Colaboradora</button>
+        <button class="btn-primary" onclick="salvarColaboradores()" style="padding:10px 20px;margin-top:12px;display:block">Salvar Colaboradores</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL CONFIRMAR -->
+<div class="modal-bg" id="modal-confirm">
+  <div class="modal">
+    <h3>⚠️ Confirmar Lançamento</h3>
+    <p id="modal-confirm-txt" style="color:var(--muted);font-size:.88rem;line-height:1.6"></p>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:2;padding:12px;border-radius:8px;font-size:.9rem;font-weight:700" onclick="confirmarSalvar()">Confirmar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PLANO -->
+<div class="modal-bg" id="modal-plano">
+  <div class="modal">
+    <h3>📌 Novo Plano de Ação</h3>
+    <div class="form-row">
+      <div class="form-group"><label>Período</label>
+        <select id="p-mes"><option value="1">Janeiro</option><option value="2">Fevereiro</option><option value="3">Março</option><option value="4">Abril</option><option value="5">Maio</option><option value="6">Junho</option><option value="7">Julho</option><option value="8">Agosto</option><option value="9">Setembro</option><option value="10">Outubro</option><option value="11">Novembro</option><option value="12">Dezembro</option></select>
+      </div>
+      <div class="form-group"><label>Ano</label><input type="number" id="p-ano" value="2026" min="2024" max="2030"></div>
+    </div>
+    <div class="form-group"><label>Indicador</label>
+      <select id="p-indicador"><option>Controle de Horas</option><option>Satisfação</option><option>Meta Clientes</option><option>Vendas Equipe</option><option>Postagens Equipe</option><option>Conh. Equipe</option><option>Clientes Iniciaram</option><option>Clientes Novos</option><option>Clientes Finalizados</option><option>Horas Excedentes</option><option>Horas Pendentes</option><option>Outro</option></select>
+    </div>
+    <div class="form-group"><label>O que?</label><textarea id="p-oque" rows="2" placeholder="Descreva a ação..."></textarea></div>
+    <div class="form-row">
+      <div class="form-group"><label>Quem?</label><input type="text" id="p-quem" placeholder="Ex: Consultoras"></div>
+      <div class="form-group"><label>Quando?</label>
+        <input type="text" id="p-quando" placeholder="Ex: Semanal ou uma data">
+        <input type="date" id="p-quando-dt" onchange="aplicarDataQuando('p-quando','p-quando-dt')" style="margin-top:6px;width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem">
+      </div>
+    </div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="fecharModal()">Cancelar</button>
+      <button class="btn-primary" style="flex:2;padding:12px;border-radius:8px;font-weight:700" onclick="salvarPlano()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script type="module">
+import { initializeApp }      from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js';
+import { getFirestore, collection, doc, getDoc, getDocs, setDoc, addDoc, deleteDoc, query, where }
+  from 'https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js';
+
+const firebaseConfig = {
+  apiKey: "AIzaSyA69Ql_K-_rOMjigupucmrIF_0L4Um2yxU",
+  authDomain: "falcioni-kpis.firebaseapp.com",
+  projectId: "falcioni-kpis",
+  storageBucket: "falcioni-kpis.firebasestorage.app",
+  messagingSenderId: "254696088647",
+  appId: "1:254696088647:web:0a553808bce1b4faf4bd62"
+};
+const app = initializeApp(firebaseConfig);
+const db  = getFirestore(app);
+
+// ── CONSTANTES POR SETOR ─────────────────────────────────────
+const EQUIPE_CONSULTORIA = [
+  { key:'livia',    nome:'Lívia',    ini:'LV' },
+  { key:'andressa', nome:'Andressa', ini:'AN' },
+  { key:'eduarda',  nome:'Eduarda',  ini:'ED' },
+  { key:'daniel',   nome:'Daniel',   ini:'DN' },
+];
+const EQUIPE_COMERCIAL = [
+  { key:'raqueliny', nome:'Raqueliny', ini:'RQ' },
+  { key:'marilia',   nome:'Marília',   ini:'MA' },
+];
+// Equipe histórica do Comercial até julho/2026 (jul já preenchido com a Eduarda).
+const EQUIPE_COMERCIAL_HIST = [
+  { key:'raqueliny', nome:'Raqueliny', ini:'RQ' },
+  { key:'eduarda',   nome:'Eduarda',   ini:'ED' },
+  { key:'marilia',   nome:'Marília',   ini:'MA' },
+];
+const EQUIPE_MARKETING = [
+  { key:'aridny', nome:'Aridny', ini:'AR' },
+];
+
+const METAS_IND_PAD_CONSULTORIA = {
+  vendas:        { label:'Vendas',              tipo:'maior', bronze:1, prata:2, ouro:3,  unit:'' },
+  postagens:     { label:'Postagens',           tipo:'maior', bronze:8, prata:10,ouro:12, unit:'' },
+  conhecimentos: { label:'Novos Conhecimentos', tipo:'maior', bronze:1, prata:2, ouro:3,  unit:'' },
+  satisfacao:    { label:'Satisfação (individual)', tipo:'maior', bronze:8, prata:9, ouro:10, unit:'' },
+  ajustes_ponto: { label:'Ajustes de Ponto', tipo:'menor', bronze:3, prata:1, ouro:0, unit:'' },
+};
+const METAS_IND_PAD_COMERCIAL = {}; // sem metas individuais nesta etapa
+
+const METAS_EQ_PAD_CONSULTORIA = {
+  controle_horas: { label:'Controle de Horas', tipo:'maior', bronze:90, prata:95, ouro:100, unit:'%' },
+  satisfacao:     { label:'Satisfação',        tipo:'maior', bronze:8,  prata:9,  ouro:10,  unit:''  },
+  meta_clientes:  { label:'Meta Clientes',     tipo:'maior', bronze:55, prata:65, ouro:75,  unit:'%' },
+  vendas_eq:      { label:'Vendas Equipe',     tipo:'maior', bronze:3,  prata:6,  ouro:9,   unit:''  },
+  postagens_eq:   { label:'Postagens Equipe',  tipo:'maior', bronze:24, prata:30, ouro:36,  unit:''  },
+  conhec_eq:      { label:'Conh. Equipe',      tipo:'maior', bronze:3,  prata:6,  ouro:9,   unit:''  },
+  ajustes_ponto_eq:{ label:'Ajuste de Ponto',  tipo:'menor', bronze:6,  prata:3,  ouro:0,   unit:''  },
+  // Provisórios — ajustar em Config → Metas Equipe
+  clientes_novos:       { label:'Clientes Novos',       tipo:'maior', bronze:1, prata:2, ouro:3, unit:'' },
+  indicacoes:           { label:'Indicações',           tipo:'maior', bronze:1, prata:2, ouro:3, unit:'' },
+  clientes_finalizados: { label:'Clientes Finalizados', tipo:'menor', bronze:2, prata:1, ouro:0, unit:'' },
+  clientes_excederam:   { label:'Horas Excedentes',     tipo:'menor', bronze:6, prata:3, ouro:0, unit:'' },
+  clientes_pendentes:   { label:'Horas Pendentes',      tipo:'menor', bronze:6, prata:3, ouro:0, unit:'' },
+  // Clientes Iniciaram é indicador informativo (contagem) — sem meta/badge por decisão do usuário
+};
+const METAS_EQ_PAD_COMERCIAL = {
+  // Bronze de venda_consultoria/venda_palestras/cafes e Ouro de ocorrencias/satisfacao vêm da planilha "Base Metas" (dado real);
+  // demais degraus são provisórios — ajustar em Config → Metas Equipe
+  venda_consultoria: { label:'Venda Consultoria',        tipo:'maior', bronze:5000, prata:7500,  ouro:10000, unit:'' },
+  venda_cursos:      { label:'Venda Cursos',             tipo:'maior', bronze:10,   prata:20,    ouro:30,    unit:'' },
+  venda_palestras:   { label:'Venda Palestras',          tipo:'maior', bronze:7500, prata:10000, ouro:15000, unit:'' },
+  cafes:             { label:'Acompanhamento de Cafés',  tipo:'maior', bronze:4,    prata:8,     ouro:12,    unit:'' },
+  satisfacao:        { label:'Pesquisa de Satisfação',   tipo:'maior', bronze:8,    prata:9,     ouro:10,    unit:'' },
+  indicacoes:        { label:'Indicações',               tipo:'maior', bronze:1,    prata:2,     ouro:3,     unit:'' },
+  ocorrencias:       { label:'Ocorrências',              tipo:'menor', bronze:3,    prata:1,     ouro:0,     unit:'' },
+};
+const METAS_IND_PAD_MARKETING = {}; // Marketing é só de equipe (sem metas por pessoa)
+const METAS_EQ_PAD_MARKETING = {
+  // Planejamento/Visualizações: metas % da planilha "Base Metas" (70/80/90); Tempo/Ocorrências tipo menor (Ouro 0, resto provisório)
+  plan_story:    { label:'Planejamento Story', tipo:'maior', bronze:70, prata:80, ouro:90, unit:'%' },
+  plan_feed:     { label:'Planejamento Feed',  tipo:'maior', bronze:70, prata:80, ouro:90, unit:'%' },
+  visualizacoes: { label:'Visualizações',      tipo:'maior', bronze:70, prata:80, ouro:90, unit:'%' },
+  tempo_resposta:{ label:'Tempo de Resposta',  tipo:'menor', bronze:3,  prata:1,  ouro:0,  unit:'' },
+  ocorrencias:   { label:'Ocorrências',        tipo:'menor', bronze:3,  prata:1,  ouro:0,  unit:'' },
+};
+
+const SETOR_LABEL = { consultoria:'Consultoria', comercial:'Comercial', marketing:'Marketing' };
+const SETOR_SENHA_PADRAO = { consultoria:'falcioni2026', comercial:'comercial2026', marketing:'marketing2026' };
+// Senha master da Diretoria: acessa os 3 setores sem deslogar (alternável no cabeçalho).
+const SENHA_DIRETORIA_PADRAO = 'diretoria2026';
+let isDiretoria = false;
+
+// ── EQUIPE POR MÊS (data de corte) ─────────────────────────────
+// Equipe histórica da Consultoria até julho/2026 (jan–jul já preenchidos com a Paloma).
+const EQUIPE_CONSULTORIA_HIST = [
+  { key:'livia',   nome:'Lívia',   ini:'LV' },
+  { key:'paloma',  nome:'Paloma',  ini:'PM' },
+  { key:'eduarda', nome:'Eduarda', ini:'ED' },
+];
+// Cortes por setor: antes do corte usa a equipe histórica; a partir do corte usa rosterAtual (vigente).
+const CORTES = {
+  consultoria: { corte:{ano:2026,mes:8}, hist:EQUIPE_CONSULTORIA_HIST },
+  comercial:   { corte:{ano:2026,mes:8}, hist:EQUIPE_COMERCIAL_HIST },
+};
+// Equipe vigente carregada de config/colaboradores no login (por setor). Fallback = EQUIPE_*.
+let rosterAtual = [];
+// Retorna a equipe efetiva para um mês/ano do setor atual.
+// Entradas na equipe a partir de um mês (não aparecem nos meses anteriores, que já estão lançados).
+const ENTRADAS = {
+  consultoria: [ { key:'leo', nome:'Léo', ini:'LE', desde:{ano:2026,mes:11} } ],
+};
+// Garante que quem entrou está na equipe vigente (só na memória; não grava nada no banco).
+function garantirEntradas(setor){
+  (ENTRADAS[setor]||[]).forEach(e=>{ if(!rosterAtual.some(c=>c.key===e.key)) rosterAtual.push({key:e.key,nome:e.nome,ini:e.ini}); });
+}
+function equipeDoMes(mes, ano) {
+  const c=CORTES[setorAtual];
+  if(c){ const antes=(ano < c.corte.ano) || (ano===c.corte.ano && mes < c.corte.mes); if(antes) return c.hist; }
+  const ents=ENTRADAS[setorAtual]||[];
+  if(!mes || !ano) return rosterAtual;
+  return rosterAtual.filter(p=>{ const e=ents.find(x=>x.key===p.key); return !e || ano>e.desde.ano || (ano===e.desde.ano && mes>=e.desde.mes); });
+}
+function equipeDoDoc(d) { return equipeDoMes(Number(d?.mes), Number(d?.ano)); }
+// Link único da planilha de Cafés (Comercial), salvo em config e aplicado a todo mês.
+let cafeLinkComercial = '';
+function cafeLinkDoDoc(d) {
+  if(d && d.cafe_link_geral) return d.cafe_link_geral;
+  if(cafeLinkComercial) return cafeLinkComercial;
+  // fallback p/ docs antigos que guardavam o link por vendedora
+  if(d){ for(const c of equipeDoDoc(d)){ const l=d[c.key]?.cafes_link; if(l) return l; } }
+  return '';
+}
+
+// Bindings "ao vivo" do setor atualmente logado — repovoados por aplicarSetor() no login.
+let CONSULTORAS = [];
+let METAS_IND_PAD = {};
+let METAS_EQ_PAD = {};
+const MESES_NOME = ['','Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+const MESES_ABREV = ['','Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+
+let METAS_IND = {...METAS_IND_PAD};
+let METAS_EQ  = {...METAS_EQ_PAD};
+let setorAtual = 'consultoria';
+let pendingPayload = null;
+let satNotas = [];
+let satIdCounter = 0;
+let todosPlanos = [];
+
+// ── REGISTRO ÚNICO DE INDICADORES ──────────────────────────────
+// label é o nome canônico usado tanto no bloco do Painel quanto no campo `indicador` dos planos.
+// Chaves em minúsculo — a comparação com dados antigos do Firestore é sempre case-insensitive (ver canonIndicador).
+const ALIAS_INDICADOR = {
+  'vendas consultoria':    'Vendas Equipe',
+  'metas alcançadas':      'Meta Clientes',
+  'postagens':             'Postagens Equipe',
+  'novos conhecimentos':   'Conh. Equipe',
+  'satisfação do cliente': 'Satisfação',
+};
+const INDICADORES_CONSULTORIA = [
+  // Movimentação de clientes primeiro
+  { key:'clientes_iniciaram',   label:'Clientes Iniciaram',   getValor:d=>d.clientes_iniciaram, getNomes:null },
+  { key:'clientes_novos',       label:'Clientes Novos',       getValor:d=>d.clientes_novos, getNomes:d=>d.clientes_novos_nomes },
+  { key:'clientes_finalizados', label:'Clientes Finalizados', getValor:d=>d.clientes_finalizados, getNomes:d=>d.clientes_finalizados_nomes },
+  { key:'indicacoes',           label:'Indicações',           getValor:d=>indicFechadas(d), getNomes:null },
+  // Controle de Horas + os dois indicadores de horas correlacionados logo abaixo
+  { key:'controle_horas',       label:'Controle de Horas',    getValor:d=>d.controle_horas_pct, getNomes:null, fmt:v=>`${Number(v).toFixed(1)}%`,
+    getSub:d=>(d.horas_previstas||d.horas_executadas)?`Previstas: ${d.horas_previstas||'—'} · Executadas: ${d.horas_executadas||'—'}`:null },
+  { key:'clientes_excederam',   label:'Horas Excedentes',     getValor:d=>d.clientes_excederam, getNomes:d=>d.clientes_excederam_nomes },
+  { key:'clientes_pendentes',   label:'Horas Pendentes',      getValor:d=>d.clientes_pendentes, getNomes:d=>d.clientes_pendentes_nomes },
+  // Demais
+  { key:'satisfacao',           label:'Satisfação',           getValor:d=>getSatMedia(d), getNomes:null, fmt:v=>Number(v).toFixed(2) },
+  { key:'meta_clientes',        label:'Meta Clientes',        getValor:d=>d.meta_clientes_pct ?? (d.meta_clientes_qtd&&d.total_clientes?Math.round(d.meta_clientes_qtd/d.total_clientes*100):null), getNomes:d=>d.meta_clientes_nomes, fmt:v=>`${Number(v).toFixed(0)}%`,
+    getSub:d=>d.meta_clientes_qtd&&d.total_clientes?`${d.meta_clientes_qtd} de ${d.total_clientes} clientes`:null },
+  { key:'vendas_eq',            label:'Vendas Equipe',        getValor:d=>equipeDoDoc(d).reduce((s,c)=>s+(Number(d[c.key]?.vendas)||0),0), getNomes:null },
+  { key:'postagens_eq',         label:'Postagens Equipe',     getValor:d=>equipeDoDoc(d).reduce((s,c)=>s+(Number(d[c.key]?.postagens)||0),0), getNomes:null },
+  { key:'conhec_eq',            label:'Conh. Equipe',         getValor:d=>equipeDoDoc(d).reduce((s,c)=>s+(Number(d[c.key]?.conhecimentos)||0),0), getNomes:null },
+  { key:'ajustes_ponto_eq',     label:'Ajuste de Ponto',      getValor:d=>equipeDoDoc(d).reduce((s,c)=>s+(Number(d[c.key]?.ajustes_ponto)||0),0), getNomes:null },
+];
+// Venda Geral (equipe) tem prioridade: se o total com_* foi lançado, usa ele;
+// senão soma por vendedora (meses históricos, antes de passarem a negociar juntas).
+function somaVend(d, campo, totalFallback){
+  if(d[totalFallback]!==undefined && d[totalFallback]!==null && d[totalFallback]!=='') return d[totalFallback];
+  const s=equipeDoDoc(d).reduce((acc,c)=>acc+(Number(d[c.key]?.[campo])||0),0);
+  return s>0 ? s : null;
+}
+const INDICADORES_COMERCIAL = [
+  { key:'venda_consultoria', label:'Venda Consultoria',       getValor:d=>somaVend(d,'venda_consultoria','com_venda_consultoria'), getNomes:null, fmt:v=>`R$ ${Number(v).toLocaleString('pt-BR')}` },
+  { key:'venda_cursos',      label:'Venda Cursos',            getValor:d=>somaVend(d,'cursos_inscritos','com_cursos_inscritos'), getNomes:null },
+  { key:'venda_palestras',   label:'Venda Palestras',         getValor:d=>somaVend(d,'venda_palestras','com_venda_palestras'), getNomes:null, fmt:v=>`R$ ${Number(v).toLocaleString('pt-BR')}` },
+  { key:'cafes',             label:'Acompanhamento de Cafés', getValor:d=>somaVend(d,'cafes','com_cafes'), getNomes:null },
+  { key:'satisfacao',        label:'Pesquisa de Satisfação',  getValor:d=>getSatMedia(d), getNomes:null, fmt:v=>Number(v).toFixed(2) },
+  { key:'indicacoes',        label:'Indicações',              getValor:d=>indicFechadas(d), getNomes:null },
+  { key:'ocorrencias',       label:'Ocorrências',             getValor:d=>d.com_ocorrencias, getNomes:null },
+];
+const pctExec=(plan,exec)=> (Number(plan)>0 ? Number((Number(exec||0)/Number(plan)*100).toFixed(1)) : null);
+// Visualizações (Marketing): Meta = X% do total de postagens (arredonda p/ cima); valor = entregue ÷ meta.
+function visMetaPct(){ try{ return Number(METAS_EQ?.visualizacoes?.bronze) || 70; }catch(e){ return 70; } }
+function visMeta(postagens){ const p=Number(postagens)||0; return p>0 ? Math.ceil(p*visMetaPct()/100) : 0; }
+function visValor(d){
+  // Alcance = postagens que entregaram ÷ total de postagens (a Meta é só referência).
+  const total=Number(d.mkt_vis_postagens)||0;
+  const e=Number(d.mkt_vis_entregou ?? d.mkt_vis_2500)||0;
+  return total>0 ? Number((e/total*100).toFixed(1)) : null;
+}
+// Indicações que fecharam: conta os itens marcados como "fechou"; cai pro campo antigo (qtd) em meses legados.
+function indicFechadas(d){
+  if(Array.isArray(d.indicacoes_itens) && d.indicacoes_itens.length) return d.indicacoes_itens.filter(x=>x&&x.fechou).length;
+  return (d.indicacoes ?? null);
+}
+const INDICADORES_MARKETING = [
+  { key:'plan_story',    label:'Planejamento Story', getValor:d=>pctExec(d.mkt_story_plan,d.mkt_story_exec), getNomes:null, fmt:v=>`${Number(v).toFixed(1)}%` },
+  { key:'plan_feed',     label:'Planejamento Feed',  getValor:d=>pctExec(d.mkt_feed_plan,d.mkt_feed_exec),  getNomes:null, fmt:v=>`${Number(v).toFixed(1)}%` },
+  { key:'visualizacoes', label:'Visualizações',      getValor:d=>visValor(d), getNomes:null, fmt:v=>`${Number(v).toFixed(1)}%` },
+  { key:'tempo_resposta',label:'Tempo de Resposta',  getValor:d=>d.mkt_tempo_qtd, getNomes:null },
+  { key:'ocorrencias',   label:'Ocorrências',        getValor:d=>d.mkt_ocor_qtd, getNomes:null },
+];
+[INDICADORES_CONSULTORIA, INDICADORES_COMERCIAL, INDICADORES_MARKETING].forEach(arr=>arr.forEach(ind=>{ind.labelPadrao=ind.label; ind.ativo=true;}));
+let INDICADORES = [];
+// Setores que têm quebra por pessoa (grade/lançamento por colaborador).
+function setorTemPessoas(setor){ return setor==='consultoria' || setor==='comercial'; }
+
+function aplicarSetor(setor) {
+  const eqBase   = setor==='comercial' ? EQUIPE_COMERCIAL : setor==='marketing' ? EQUIPE_MARKETING : EQUIPE_CONSULTORIA;
+  const indBase  = setor==='comercial' ? INDICADORES_COMERCIAL : setor==='marketing' ? INDICADORES_MARKETING : INDICADORES_CONSULTORIA;
+  const metaEq   = setor==='comercial' ? METAS_EQ_PAD_COMERCIAL : setor==='marketing' ? METAS_EQ_PAD_MARKETING : METAS_EQ_PAD_CONSULTORIA;
+  const metaInd  = setor==='comercial' ? METAS_IND_PAD_COMERCIAL: setor==='marketing' ? METAS_IND_PAD_MARKETING: METAS_IND_PAD_CONSULTORIA;
+  rosterAtual = eqBase.map(c=>({...c}));
+  garantirEntradas(setor);
+  CONSULTORAS.length=0; rosterAtual.forEach(c=>CONSULTORAS.push({...c}));
+  INDICADORES.length=0; indBase.forEach(i=>{i.label=i.labelPadrao; i.ativo=true; INDICADORES.push(i);});
+  METAS_EQ_PAD=metaEq; METAS_IND_PAD=metaInd;
+  METAS_EQ={...METAS_EQ_PAD}; METAS_IND={...METAS_IND_PAD};
+}
+// Sincroniza CONSULTORAS (equipe "de trabalho" do formulário) com a equipe efetiva de um mês/ano.
+function sincronizarEquipe(mes, ano) {
+  const eq = equipeDoMes(Number(mes), Number(ano));
+  CONSULTORAS.length=0; eq.forEach(c=>CONSULTORAS.push({...c}));
+}
+// Preenche o dropdown de indicador do modal de plano com os indicadores do setor atual.
+function preencherDropdownIndicadores(){
+  const sel=document.getElementById('p-indicador'); if(!sel) return;
+  sel.innerHTML=INDICADORES.map(i=>`<option>${i.label}</option>`).join('')+'<option>Outro</option>';
+}
+
+// Converte a data escolhida (yyyy-mm-dd) em dd/mm/aaaa e joga no campo de texto "Quando".
+window.aplicarDataQuando=(txtId,dtId)=>{
+  const v=document.getElementById(dtId)?.value; if(!v) return;
+  const [a,m,d]=v.split('-');
+  const el=document.getElementById(txtId); if(el) el.value=`${d}/${m}/${a}`;
+};
+// Mostra ao vivo o % de alcance da meta de visualizações (entregou / postagens).
+window.atualizarVisLive=()=>{
+  const el=document.getElementById('mkt-vis-live');
+  const pEl=document.getElementById('l-mkt-vis-postagens'), eEl=document.getElementById('l-mkt-vis-entregou'), mEl=document.getElementById('l-mkt-vis-meta');
+  const p=Number(pEl?.value||0), e=Number(eEl?.value||0);
+  const meta=visMeta(p);
+  if(mEl) mEl.value = p>0 ? meta : '';
+  if(!el) return;
+  if(!p){ el.innerHTML='Preencha o total de postagens para ver a meta e o %'; return; }
+  const pctv = p>0 ? Number((e/p*100).toFixed(1)) : 0;
+  const n=avaliar(pctv, METAS_EQ.visualizacoes);
+  el.innerHTML=`Meta: <strong>${meta}</strong> postagens (ref.) &nbsp;·&nbsp; Alcance: <strong>${pctv.toFixed(1)}%</strong> (${e} de ${p}) &nbsp;${badge(n)}`;
+};
+
+// ── META CLIENTES: lista cliente + tipo de meta ────────────────
+window.addMetaCliItem=(cliente='',tipo='')=>{
+  const wrap=document.getElementById('meta-cli-itens'); if(!wrap) return;
+  const esc=s=>String(s??'').replace(/"/g,'&quot;');
+  const stInput='padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none';
+  const row=document.createElement('div');
+  row.className='mci-row';
+  row.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center';
+  row.innerHTML=`<input type="text" class="mci-cli" placeholder="Cliente" value="${esc(cliente)}" style="flex:1;${stInput}">
+    <input type="text" class="mci-tipo" list="meta-tipos" placeholder="Tipo de meta" value="${esc(tipo)}" style="flex:1;${stInput}">
+    <button type="button" class="btn-del-plano" onclick="this.closest('.mci-row').remove()">🗑️</button>`;
+  wrap.appendChild(row);
+};
+function lerMetaCliItens(){
+  return [...document.querySelectorAll('#meta-cli-itens .mci-row')]
+    .map(r=>({cliente:r.querySelector('.mci-cli').value.trim(), tipo:r.querySelector('.mci-tipo').value.trim()}))
+    .filter(x=>x.cliente);
+}
+function setMetaCliItens(itens){
+  const wrap=document.getElementById('meta-cli-itens'); if(!wrap) return;
+  wrap.innerHTML='';
+  (itens||[]).forEach(x=>addMetaCliItem(x.cliente,x.tipo));
+}
+
+// ── CAFÉS POR ORIGEM (Comercial): origem + quantidade ──────────
+window.addCafeOrigem=(origem='',qtd='')=>{
+  const wrap=document.getElementById('cafe-origens'); if(!wrap) return;
+  const esc=s=>String(s??'').replace(/"/g,'&quot;');
+  const st='padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none';
+  const row=document.createElement('div');
+  row.className='cafe-origem-row';
+  row.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center';
+  row.innerHTML=`<input type="text" class="co-origem" list="cafe-origens-sug" placeholder="Origem (ex: Instagram)" value="${esc(origem)}" style="flex:1;${st}">
+    <input type="number" class="co-qtd" min="0" placeholder="Qtd" value="${esc(qtd)}" oninput="atualizarCafeSoma()" style="width:84px;${st}">
+    <button type="button" class="btn-del-plano" onclick="this.closest('.cafe-origem-row').remove();atualizarCafeSoma()">🗑️</button>`;
+  wrap.appendChild(row);
+  atualizarCafeSoma();
+};
+function lerCafeOrigens(){
+  return [...document.querySelectorAll('#cafe-origens .cafe-origem-row')]
+    .map(r=>({origem:r.querySelector('.co-origem').value.trim(), qtd:Number(r.querySelector('.co-qtd').value)||0}))
+    .filter(x=>x.origem||x.qtd);
+}
+function setCafeOrigens(itens){
+  const wrap=document.getElementById('cafe-origens'); if(!wrap) return;
+  wrap.innerHTML='';
+  (itens||[]).forEach(x=>addCafeOrigem(x.origem,x.qtd));
+  atualizarCafeSoma();
+}
+window.atualizarCafeSoma=()=>{
+  const el=document.getElementById('cafe-origens-soma'); if(!el) return;
+  const itens=lerCafeOrigens();
+  const soma=itens.reduce((s,x)=>s+(Number(x.qtd)||0),0);
+  el.textContent = itens.length ? `Soma das origens: ${soma}` : '';
+};
+
+// ── INDICAÇÕES: cliente indicou → cliente indicado → fechou? ───
+// Situação da indicação: 'sim' (fechou), 'nao' (não fechou) ou 'negociacao' (em negociação — só no Comercial).
+// Itens antigos não têm "status": usa o campo fechou. Só "fechou" conta no indicador.
+function statusIndic(x){ return (x&&x.status) ? x.status : (x&&x.fechou ? 'sim' : 'nao'); }
+function textoStatusIndic(x){ const s=statusIndic(x); return s==='sim'?'✅ fechou':s==='negociacao'?'🤝 em negociação':'⏳ não fechou'; }
+window.addIndicItem=(wrapId,indicou='',indicado='',fechou=false,status=null)=>{
+  const wrap=document.getElementById(wrapId); if(!wrap) return;
+  const stt=status||(fechou?'sim':'nao');
+  const temNeg=(wrapId==='com-indic-itens');
+  const esc=s=>String(s??'').replace(/"/g,'&quot;');
+  const st='padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none';
+  const row=document.createElement('div');
+  row.className='indic-row';
+  row.style.cssText='display:flex;gap:6px;margin-bottom:6px;align-items:center;flex-wrap:wrap';
+  row.innerHTML=`<input type="text" class="ind-quem" placeholder="Cliente que indicou" value="${esc(indicou)}" style="flex:1;min-width:120px;${st}">
+    <input type="text" class="ind-indicado" placeholder="Cliente indicado" value="${esc(indicado)}" style="flex:1;min-width:120px;${st}">
+    <select class="ind-fechou" style="${st}"><option value="nao"${stt==='nao'?' selected':''}>Não fechou</option>${(temNeg||stt==='negociacao')?`<option value="negociacao"${stt==='negociacao'?' selected':''}>Em negociação 🤝</option>`:''}<option value="sim"${stt==='sim'?' selected':''}>Fechou ✅</option></select>
+    <button type="button" class="btn-del-plano" onclick="this.closest('.indic-row').remove()">🗑️</button>`;
+  wrap.appendChild(row);
+};
+function lerIndicItens(wrapId){
+  return [...document.querySelectorAll('#'+wrapId+' .indic-row')].map(r=>{
+    const v=r.querySelector('.ind-fechou').value;
+    const item={ indicou:r.querySelector('.ind-quem').value.trim(), indicado:r.querySelector('.ind-indicado').value.trim(), fechou:v==='sim' };
+    if(v==='negociacao') item.status='negociacao';
+    return item;
+  }).filter(x=>x.indicou||x.indicado);
+}
+function setIndicItens(wrapId,itens){
+  const wrap=document.getElementById(wrapId); if(!wrap) return;
+  wrap.innerHTML='';
+  (itens||[]).forEach(x=>addIndicItem(wrapId,x.indicou,x.indicado,x.fechou,x.status||null));
+}
+
+// ── NOMES DE COLEÇÃO/DOC POR SETOR ─────────────────────────────
+// Consultoria mantém os nomes originais (dado real em produção); demais setores levam sufixo _setor.
+function colLancamentos(){ return `lancamentos_${setorAtual}`; }
+function colPlanos(){ return setorAtual==='consultoria' ? 'planos_acao' : `planos_acao_${setorAtual}`; }
+function docConfig(base){ return setorAtual==='consultoria' ? base : `${base}_${setorAtual}`; }
+
+function canonIndicador(raw) {
+  if(!raw) return null;
+  const low=raw.trim().toLowerCase();
+  if(ALIAS_INDICADOR[low]) return ALIAS_INDICADOR[low];
+  const found=INDICADORES.find(i=>i.label.toLowerCase()===low);
+  return found?found.label:raw;
+}
+function planosDoIndicador(label, mes, ano) {
+  return todosPlanos.filter(p=>p.mes===mes && p.ano===ano && canonIndicador(p.indicador)===label);
+}
+
+// ── UTILS ─────────────────────────────────────────────────────
+function avaliar(val, meta) {
+  if (!meta) return 'sem-dado';
+  if (val===null||val===undefined||val==='') return 'sem-dado';
+  const v=Number(val); if(isNaN(v)) return 'sem-dado';
+  if(meta.tipo==='maior') {
+    if(v>=meta.ouro) return 'Ouro'; if(v>=meta.prata) return 'Prata'; if(v>=meta.bronze) return 'Bronze'; return 'Fora';
+  }
+  if(v<=meta.ouro) return 'Ouro'; if(v<=meta.prata) return 'Prata'; if(v<=meta.bronze) return 'Bronze'; return 'Fora';
+}
+function badge(n) {
+  const ic={Ouro:'🥇 ',Prata:'🥈 ',Bronze:'🥉 ',Fora:'⚠️ ','sem-dado':''};
+  const lb={Ouro:'Ouro',Prata:'Prata',Bronze:'Bronze',Fora:'Fora','sem-dado':'—'};
+  return `<span class="badge ${n}">${ic[n]||''}${lb[n]||n}</span>`;
+}
+function toast(msg) {
+  const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);
+}
+// Só aceita http(s) — evita javascript:/data: em href de dados vindos do Firestore
+function linkSeguro(url){ const u=(url||'').trim(); return /^https?:\/\//i.test(u)?u:null; }
+function chipLink(url, rotulo='Abrir planilha'){ const u=linkSeguro(url); if(!u)return ''; const safe=u.replace(/"/g,'%22');
+  return ` <a href="${safe}" target="_blank" rel="noopener" style="display:inline-flex;align-items:center;gap:3px;font-size:.72rem;font-weight:600;color:var(--gold);text-decoration:none;border:1px solid var(--gold);border-radius:6px;padding:1px 7px">📄 ${rotulo}</a>`; }
+function show(id) {
+  ['screen-login','screen-app'].forEach(s=>document.getElementById(s).style.display='none');
+  document.getElementById(id).style.display='flex';
+}
+window.fecharModal=()=>document.querySelectorAll('.modal-bg').forEach(m=>m.classList.remove('open'));
+
+// ── AUTH ──────────────────────────────────────────────────────
+window.selSetor=(setor,btn)=>{
+  if(btn.classList.contains('disabled')) return;
+  document.querySelectorAll('.setor-btn').forEach(b=>b.classList.remove('active'));
+  btn.classList.add('active'); setorAtual=setor;
+};
+window.login=async()=>{
+  const senha=document.getElementById('inp-senha').value;
+  const err=document.getElementById('login-err');
+  if(!senha){err.textContent='Digite a senha';return;}
+  try {
+    const snap=await getDoc(doc(db,'config','senhas'));
+    const senhas=snap.exists()?snap.data():{};
+    const senhaDir = senhas.diretoria || SENHA_DIRETORIA_PADRAO;
+    if(setorAtual==='diretoria'){
+      if(senha===senhaDir){ isDiretoria=true; setorAtual='consultoria'; err.textContent=''; await entrarApp(); }
+      else err.textContent='Senha incorreta';
+      return;
+    }
+    if(senha===senhaDir){ isDiretoria=true; err.textContent=''; await entrarApp(); }
+    else if(senha===(senhas[setorAtual]||SETOR_SENHA_PADRAO[setorAtual])){ isDiretoria=false; err.textContent=''; await entrarApp(); }
+    else err.textContent='Senha incorreta';
+  } catch(e){err.textContent='Erro de conexão';}
+};
+window.logout=()=>{isDiretoria=false;document.getElementById('inp-senha').value='';document.getElementById('login-err').textContent='';show('screen-login');};
+// Diretoria troca de setor sem deslogar (mantém o mês/ano que estava sendo visto).
+window.trocarSetorDiretoria=async(setor)=>{
+  if(!isDiretoria) return;
+  const m=document.getElementById('sel-mes')?.value, a=document.getElementById('sel-ano')?.value;
+  setorAtual=setor;
+  await entrarApp();
+  const sm=document.getElementById('sel-mes'); if(sm&&m) sm.value=m;
+  const sa=document.getElementById('sel-ano'); if(sa&&a) sa.value=a;
+  if(m||a) await carregarDados();
+};
+
+async function entrarApp() {
+  show('screen-app');
+  aplicarSetor(setorAtual);
+  const dsw=document.getElementById('diretoria-switch');
+  if(dsw){ dsw.style.display = isDiretoria?'flex':'none'; dsw.querySelectorAll('.dir-sw-btn').forEach(b=>b.classList.toggle('active', b.dataset.setor===setorAtual)); }
+  document.getElementById('app-setor-label').textContent = (isDiretoria?'Diretoria · ':'') + SETOR_LABEL[setorAtual];
+  document.getElementById('indicadores-titulo').textContent = `Indicadores da ${SETOR_LABEL[setorAtual]}`;
+  const ehConsultoria = setorAtual==='consultoria';
+  const ehComercial   = setorAtual==='comercial';
+  const ehMarketing   = setorAtual==='marketing';
+  const temPessoas    = setorTemPessoas(setorAtual);
+  document.getElementById('consultora-destaques-wrap').style.display = ehConsultoria?'':'none';
+  document.getElementById('grade-pessoa-titulo').textContent = ehComercial?'Indicadores por Vendedora':'Indicadores por Consultora';
+  document.getElementById('lancar-consultoria-fields').style.display = ehConsultoria?'':'none';
+  document.getElementById('lancar-comercial-fields').style.display = ehComercial?'':'none';
+  document.getElementById('lancar-marketing-fields').style.display = ehMarketing?'':'none';
+  const satSec=document.getElementById('lancar-satisfacao-sec'); if(satSec) satSec.style.display = temPessoas?'':'none';
+  const hoje=new Date();
+  ['sel-mes','l-mes','p-mes','h-mes'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=hoje.getMonth()+1;});
+  ['sel-ano','l-ano','h-ano'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=hoje.getFullYear();});
+  await carregarMetas();
+  await carregarAdminConfig();
+  if(ehConsultoria){ buildConsultSections(); buildDestaquesForm(); }
+  else if(ehComercial){ buildComercialVendSections(); }
+  renderConfigMetas();
+  preencherDropdownIndicadores();
+  // Config: rótulo da senha do setor atual + seção do link de café (só Comercial)
+  document.getElementById('nova-senha-label').textContent = `Nova senha — ${SETOR_LABEL[setorAtual]}`;
+  const cafeSec=document.getElementById('config-cafe-link');
+  if(cafeSec){ cafeSec.style.display = ehComercial?'':'none'; const inp=document.getElementById('cafe-link-input'); if(inp) inp.value=cafeLinkComercial||''; }
+  document.getElementById('api-url').textContent=`https://firestore.googleapis.com/v1/projects/falcioni-kpis/databases/(default)/documents/${colLancamentos()}?key=AIzaSyA69Ql_K-_rOMjigupucmrIF_0L4Um2yxU`;
+  await Promise.all([carregarDados(), carregarTodosPlanos()]);
+}
+
+// ── METAS ─────────────────────────────────────────────────────
+async function carregarMetas() {
+  try {
+    const si=await getDoc(doc(db,'config',docConfig('metas_ind'))); if(si.exists()) METAS_IND={...METAS_IND_PAD,...si.data()};
+    const se=await getDoc(doc(db,'config',docConfig('metas_eq')));  if(se.exists()) METAS_EQ={...METAS_EQ_PAD,...se.data()};
+    if(setorAtual==='consultoria') delete METAS_EQ.clientes_iniciaram; // indicador informativo, sem meta
+  }catch(e){}
+}
+
+// ── ÁREA GERENCIAL (senha admin, indicadores, colaboradores) ──
+let adminUnlocked=false;
+function slugify(nome) {
+  return (nome||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,'').trim();
+}
+async function carregarAdminConfig() {
+  try {
+    const sc=await getDoc(doc(db,'config',docConfig('colaboradores')));
+    if(sc.exists() && Array.isArray(sc.data().lista) && sc.data().lista.length) {
+      rosterAtual = sc.data().lista.map(c=>({...c}));
+      garantirEntradas(setorAtual);
+    } else {
+      await setDoc(doc(db,'config',docConfig('colaboradores')),{lista:rosterAtual});
+    }
+    // CONSULTORAS reflete a equipe vigente por padrão; telas por-mês ajustam via equipeDoDoc/sincronizarEquipe.
+    CONSULTORAS.length=0; rosterAtual.forEach(c=>CONSULTORAS.push({...c}));
+  } catch(e){}
+  try {
+    const si=await getDoc(doc(db,'config',docConfig('indicadores_admin')));
+    const overrides=si.exists()?si.data():{};
+    INDICADORES.forEach(ind=>{
+      const ov=overrides[ind.key];
+      ind.label=(ov&&ov.label)?ov.label:ind.labelPadrao;
+      ind.ativo=ov?(ov.ativo!==false):true;
+    });
+  } catch(e){}
+  cafeLinkComercial='';
+  if(setorAtual==='comercial'){
+    try { const cl=await getDoc(doc(db,'config','cafe_link_comercial')); if(cl.exists()) cafeLinkComercial=cl.data().link||''; } catch(e){}
+  }
+}
+window.salvarCafeLink=async()=>{
+  const v=(document.getElementById('cafe-link-input')?.value||'').trim();
+  cafeLinkComercial=v;
+  await setDoc(doc(db,'config','cafe_link_comercial'),{link:v});
+  toast('✅ Link da planilha de cafés salvo!');
+  if(ultimoLancamento) renderIndicadoresList(ultimoLancamento);
+};
+window.salvarMetas=async()=>{
+  Object.keys(METAS_IND_PAD).forEach(k=>{
+    const b=document.getElementById(`mi-${k}-b`),p=document.getElementById(`mi-${k}-p`),o=document.getElementById(`mi-${k}-o`);
+    if(b) METAS_IND[k]={...METAS_IND[k],bronze:Number(b.value),prata:Number(p.value),ouro:Number(o.value)};
+  });
+  await setDoc(doc(db,'config',docConfig('metas_ind')),METAS_IND);
+  toast('✅ Metas salvas!');
+};
+window.salvarMetasEq=async()=>{
+  Object.keys(METAS_EQ_PAD).forEach(k=>{
+    const b=document.getElementById(`me-${k}-b`),p=document.getElementById(`me-${k}-p`),o=document.getElementById(`me-${k}-o`);
+    if(b) METAS_EQ[k]={...METAS_EQ[k],bronze:Number(b.value),prata:Number(p.value),ouro:Number(o.value)};
+  });
+  await setDoc(doc(db,'config',docConfig('metas_eq')),METAS_EQ);
+  refreshPlanosView();
+  toast('✅ Metas de equipe salvas!');
+};
+function renderConfigMetas() {
+  document.getElementById('config-metas-ind').innerHTML=Object.keys(METAS_IND_PAD).map(k=>{
+    const m=METAS_IND[k];
+    return `<div style="margin-bottom:14px">
+      <div style="font-size:.82rem;color:var(--primary);font-weight:700;margin-bottom:6px">${m.label}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        ${['b','p','o'].map((l,i)=>`<div><div style="font-size:.72rem;color:var(--muted);margin-bottom:3px">${['Bronze','Prata','Ouro'][i]}</div>
+          <input id="mi-${k}-${l}" type="number" value="${[m.bronze,m.prata,m.ouro][i]}" step="0.1"
+            style="width:100%;padding:6px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none"></div>`).join('')}
+      </div></div>`;
+  }).join('');
+  document.getElementById('config-metas-eq').innerHTML=Object.keys(METAS_EQ_PAD).map(k=>{
+    const m=METAS_EQ[k];
+    return `<div style="margin-bottom:14px">
+      <div style="font-size:.82rem;color:var(--primary);font-weight:700;margin-bottom:6px">${m.label}${m.unit?' ('+m.unit+')':''}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px">
+        ${['b','p','o'].map((l,i)=>`<div><div style="font-size:.72rem;color:var(--muted);margin-bottom:3px">${['Bronze','Prata','Ouro'][i]}</div>
+          <input id="me-${k}-${l}" type="number" value="${[m.bronze,m.prata,m.ouro][i]}" step="0.1"
+            style="width:100%;padding:6px 8px;border-radius:6px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none"></div>`).join('')}
+      </div></div>`;
+  }).join('');
+}
+
+// ── FORM ──────────────────────────────────────────────────────
+function buildConsultSections() {
+  document.getElementById('consult-sections').innerHTML=CONSULTORAS.map(c=>`
+    <div class="lanc-section" id="ls-${c.key}">
+      <div class="lanc-section-header" onclick="toggleSection(this)">
+        <span class="lsh-title">
+          <span style="width:30px;height:30px;border-radius:50%;background:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:700;color:var(--gold)">${c.ini}</span>
+          ${c.nome}
+        </span><span class="lsh-chev">▼</span>
+      </div>
+      <div class="lanc-section-body">
+        <div class="form-row" style="margin-top:12px">
+          <div class="form-group"><label>Vendas (qtd.)</label><input type="number" id="l-${c.key}-vendas" placeholder="0" min="0"></div>
+          <div class="form-group"><label>Produto/serviço</label><input type="text" id="l-${c.key}-vendas-desc" placeholder="Descreva"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Postagens (qtd.)</label><input type="number" id="l-${c.key}-postagens" placeholder="0" min="0"></div>
+          <div class="form-group"><label>Satisfação individual (0-10)</label><input type="number" id="l-${c.key}-satisfacao" placeholder="Ex: 9.5" min="0" max="10" step="0.1"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Novos Conhecimentos</label><input type="number" id="l-${c.key}-conhecimentos" placeholder="0" min="0"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-${c.key}-conhec-desc" placeholder="Ex: Power BI"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Ajustes de Ponto (qtd.)</label><input type="number" id="l-${c.key}-ajustes_ponto" placeholder="0" min="0"></div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function buildDestaquesForm() {
+  document.getElementById('destaques-form').innerHTML=CONSULTORAS.map(c=>`
+    <div class="form-group">
+      <label>${c.nome}</label>
+      <input type="text" id="dt-${c.key}" placeholder="Destaque do mês (opcional)">
+      <input type="file" accept="image/*" multiple id="dt-foto-${c.key}" onchange="onDestaquePhoto('${c.key}',this)" style="font-size:.8rem;width:100%;margin-top:6px">
+      <div id="dt-fotos-${c.key}" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"></div>
+    </div>`).join('');
+}
+// Comprime a imagem (lado máx. 700px, JPEG) para caber no Firestore e exibir no app.
+function comprimirImagem(file, maxLado=700, q=0.65){
+  return new Promise((resolve,reject)=>{
+    const reader=new FileReader();
+    reader.onload=e=>{ const img=new Image();
+      img.onload=()=>{ let w=img.width,h=img.height;
+        if(w>h && w>maxLado){ h=Math.round(h*maxLado/w); w=maxLado; }
+        else if(h>=w && h>maxLado){ w=Math.round(w*maxLado/h); h=maxLado; }
+        const cv=document.createElement('canvas'); cv.width=w; cv.height=h;
+        cv.getContext('2d').drawImage(img,0,0,w,h);
+        resolve(cv.toDataURL('image/jpeg',q)); };
+      img.onerror=reject; img.src=e.target.result; };
+    reader.onerror=reject; reader.readAsDataURL(file);
+  });
+}
+window.destaqueFotos = window.destaqueFotos || {};
+// Miniaturas (lado a lado) das fotos já carregadas de uma consultora, com botão remover.
+function renderDestaqueThumbs(key){
+  const wrap=document.getElementById('dt-fotos-'+key); if(!wrap) return;
+  const arr=(window.destaqueFotos&&window.destaqueFotos[key])||[];
+  wrap.innerHTML=arr.map((b64,i)=>`<div style="position:relative;display:inline-block">
+      <img src="${b64}" alt="" style="width:90px;height:90px;object-fit:cover;border-radius:8px;border:1px solid var(--border)">
+      <button type="button" onclick="removerDestaqueFotoIdx('${key}',${i})" title="Remover foto" style="position:absolute;top:-6px;right:-6px;width:20px;height:20px;border-radius:50%;border:none;background:#c0392b;color:#fff;cursor:pointer;font-size:.8rem;line-height:1;display:flex;align-items:center;justify-content:center">×</button>
+    </div>`).join('');
+}
+window.onDestaquePhoto = async (key,input)=>{
+  const files=[...(input.files||[])]; if(!files.length) return;
+  window.destaqueFotos=window.destaqueFotos||{};
+  window.destaqueFotos[key]=window.destaqueFotos[key]||[];
+  try{
+    for(const f of files){ const b64=await comprimirImagem(f); window.destaqueFotos[key].push(b64); }
+    renderDestaqueThumbs(key);
+  }catch(e){ toast('⚠️ Não consegui carregar a foto'); }
+  input.value=''; // permite escolher mais fotos depois
+};
+window.removerDestaqueFotoIdx = (key,idx)=>{
+  const arr=window.destaqueFotos&&window.destaqueFotos[key]; if(!arr) return;
+  arr.splice(idx,1); renderDestaqueThumbs(key);
+};
+window.abrirFotoDestaque=(src)=>{
+  const ov=document.createElement('div');
+  ov.style.cssText='position:fixed;inset:0;background:rgba(0,0,0,.85);display:flex;align-items:center;justify-content:center;z-index:9999;padding:20px';
+  ov.onclick=()=>ov.remove();
+  const img=document.createElement('img'); img.src=src; img.style.cssText='max-width:100%;max-height:100%;border-radius:10px';
+  ov.appendChild(img); document.body.appendChild(ov);
+};
+function setDestaqueFotos(key,arr){
+  window.destaqueFotos=window.destaqueFotos||{};
+  window.destaqueFotos[key]=Array.isArray(arr)?arr.slice():[];
+  renderDestaqueThumbs(key);
+  const inp=document.getElementById('dt-foto-'+key); if(inp) inp.value='';
+}
+function buildComercialVendSections() {
+  // Comercial agora é lançamento único da equipe (Venda Geral), sem separar por vendedora.
+  document.getElementById('comercial-vend-sections').innerHTML=`
+    <div class="lanc-section open">
+      <div class="lanc-section-header" onclick="toggleSection(this)">
+        <span class="lsh-title">💼 Venda Geral (Falcioni)</span><span class="lsh-chev">▼</span>
+      </div>
+      <div class="lanc-section-body">
+        <div class="form-row" style="margin-top:12px">
+          <div class="form-group"><label>Venda Consultoria (R$)</label><input type="number" id="l-com-venda_consultoria" placeholder="Ex: 5500" min="0" step="0.01"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-com-venda_consultoria_desc" placeholder="Ex: Clínica X"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Venda Palestras (R$)</label><input type="number" id="l-com-venda_palestras" placeholder="Ex: 1000" min="0" step="0.01"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-com-venda_palestras_desc" placeholder="Ex: Palestra IA"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Cursos — Inscritos (qtd)</label><input type="number" id="l-com-cursos_inscritos" placeholder="Ex: 15" min="0"></div>
+          <div class="form-group"><label>Cursos (R$)</label><input type="number" id="l-com-cursos_valor" placeholder="Ex: 3500" min="0" step="0.01"></div>
+        </div>
+        <div class="form-group"><label>Cursos — Descrição</label><input type="text" id="l-com-cursos_desc" placeholder="Ex: Curso Power BI"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Acompanhamento de Cafés (qtd)</label><input type="number" id="l-com-cafes" placeholder="Ex: 4" min="0"></div>
+          <div class="form-group"><label>Descrição</label><input type="text" id="l-com-cafes_desc" placeholder="Ex: Café com cliente Y"></div>
+        </div>
+        <div class="form-group">
+          <label>Cafés por origem (de onde vieram)</label>
+          <div id="cafe-origens"></div>
+          <button type="button" class="btn-add-plano" onclick="addCafeOrigem()" style="margin-top:4px">+ Adicionar origem</button>
+          <datalist id="cafe-origens-sug"><option value="Comercial"></option><option value="Instagram"></option><option value="Prospecção"></option><option value="Indicação"></option></datalist>
+          <div id="cafe-origens-soma" style="font-size:.78rem;color:var(--muted);margin-top:4px"></div>
+        </div>
+      </div>
+    </div>`;
+}
+window.toggleSection=h=>h.closest('.lanc-section').classList.toggle('open');
+
+// ── SATISFAÇÃO ────────────────────────────────────────────────
+window.addNotaSat=()=>{
+  const id=satIdCounter++;
+  satNotas.push({id,nota:null,cliente:''});
+  const row=document.createElement('div'); row.className='nota-sat-row'; row.id=`sat-row-${id}`;
+  row.innerHTML=`<input class="nota-num" type="number" min="0" max="10" step="0.1" placeholder="0-10" oninput="atualizarSat(${id},'nota',this.value)">
+    <input class="nota-cli" type="text" placeholder="Nome do cliente (opcional)" oninput="atualizarSat(${id},'cliente',this.value)">
+    <button class="btn-remove-nota" onclick="removerSat(${id})">✕</button>`;
+  document.getElementById('sat-lista').appendChild(row);
+  calcSatMedia();
+};
+window.atualizarSat=(id,campo,val)=>{
+  const it=satNotas.find(s=>s.id===id); if(!it) return;
+  if(campo==='nota') it.nota=val!==''?Number(val):null; else it.cliente=val;
+  calcSatMedia();
+};
+window.removerSat=(id)=>{
+  satNotas=satNotas.filter(s=>s.id!==id);
+  document.getElementById(`sat-row-${id}`)?.remove(); calcSatMedia();
+};
+function parseHoras(str) {
+  if(!str) return null;
+  const s=str.trim().toLowerCase().replace(',','.');
+  const m=s.match(/^(\d+(?:\.\d+)?)\s*h\s*(\d+)?\s*m?$/);
+  if(m){ const h=parseFloat(m[1]); const min=m[2]?parseInt(m[2]):0; return h+min/60; }
+  const n=parseFloat(s);
+  return isNaN(n)?null:n;
+}
+window.atualizarControleHoras=()=>{
+  const prev=parseHoras(document.getElementById('l-horas-prev').value);
+  const exec=parseHoras(document.getElementById('l-horas-exec').value);
+  const el=document.getElementById('controle-horas-live');
+  if(!prev||exec===null){el.innerHTML='Preencha previstas e executadas pra calcular o Controle de Horas';return null;}
+  const pct=Number((exec/prev*100).toFixed(1));
+  const n=avaliar(pct,METAS_EQ.controle_horas);
+  el.innerHTML=`Controle de Horas: <strong>${pct.toFixed(1)}%</strong> &nbsp;${badge(n)}`;
+  return pct;
+};
+
+function calcSatMedia() {
+  const vals=satNotas.map(s=>s.nota).filter(v=>v!==null&&!isNaN(v));
+  const el=document.getElementById('sat-media-live');
+  if(!vals.length){el.innerHTML='Adicione notas para ver a média';return null;}
+  const m=vals.reduce((a,b)=>a+b,0)/vals.length;
+  const n=avaliar(m,METAS_EQ.satisfacao);
+  el.innerHTML=`Média: <strong>${m.toFixed(2)}</strong> &nbsp;${badge(n)}&nbsp; <span style="color:var(--muted);font-size:.76rem">(${vals.length} avaliação${vals.length>1?'ões':''})</span>`;
+  return m;
+}
+
+// ── CARREGAR PARA EDIÇÃO (Lançar mês já salvo) ──────────────────
+function limparFormLancar() {
+  const ehConsultoria = setorAtual==='consultoria';
+  const setVal=(id,v='')=>{const el=document.getElementById(id); if(el) el.value=v;};
+  if(ehConsultoria) {
+    ['l-horas-prev','l-horas-exec','l-iniciaram','l-clientes','l-novos-nomes','l-finalizados','l-finalizados-nomes',
+     'l-excederam','l-excederam-nomes','l-pendentes','l-pendentes-nomes',
+     'l-meta-qtd','l-total-cli','dt-consultoria'].forEach(id=>setVal(id));
+    setMetaCliItens([]); setIndicItens('indic-itens',[]);
+    document.getElementById('controle-horas-live').innerHTML='Preencha previstas e executadas pra calcular o Controle de Horas';
+    window.destaqueFotos={};
+    CONSULTORAS.forEach(c=>{
+      setVal(`dt-${c.key}`); setDestaqueFotos(c.key,[]);
+      setVal(`l-${c.key}-vendas`); setVal(`l-${c.key}-vendas-desc`); setVal(`l-${c.key}-postagens`);
+      setVal(`l-${c.key}-satisfacao`); setVal(`l-${c.key}-conhecimentos`); setVal(`l-${c.key}-conhec-desc`);
+      setVal(`l-${c.key}-ajustes_ponto`);
+    });
+  } else if(setorAtual==='marketing') {
+    ['l-mkt-story-plan','l-mkt-story-exec','l-mkt-feed-plan','l-mkt-feed-exec','l-mkt-vis-postagens','l-mkt-vis-entregou','l-mkt-tempo-qtd','l-mkt-tempo-desc','l-mkt-ocor-qtd','l-mkt-ocor-desc'].forEach(id=>setVal(id));
+    window.destaqueFotos={}; setDestaqueFotos('mktarte',[]); atualizarVisLive();
+  } else {
+    setVal('l-com-ocorrencias'); setIndicItens('com-indic-itens',[]);
+    ['l-com-venda_consultoria','l-com-venda_consultoria_desc','l-com-venda_palestras','l-com-venda_palestras_desc','l-com-cursos_inscritos','l-com-cursos_valor','l-com-cursos_desc','l-com-cafes','l-com-cafes_desc'].forEach(id=>setVal(id));
+    setCafeOrigens([]);
+  }
+  satNotas=[]; satIdCounter=0;
+  document.getElementById('sat-lista').innerHTML='';
+  document.getElementById('sat-media-live').textContent='Adicione notas para ver a média';
+}
+
+function preencherFormLancar(d) {
+  const ehConsultoria = setorAtual==='consultoria';
+  const setVal=(id,v)=>{const el=document.getElementById(id); if(el) el.value=(v===null||v===undefined)?'':v;};
+  if(ehConsultoria) {
+    setVal('l-horas-prev',d.horas_previstas); setVal('l-horas-exec',d.horas_executadas);
+    setVal('l-iniciaram',d.clientes_iniciaram);
+    setVal('l-clientes',d.clientes_novos); setVal('l-novos-nomes',d.clientes_novos_nomes);
+    setVal('l-finalizados',d.clientes_finalizados); setVal('l-finalizados-nomes',d.clientes_finalizados_nomes);
+    setVal('l-excederam',d.clientes_excederam); setVal('l-excederam-nomes',d.clientes_excederam_nomes);
+    setVal('l-pendentes',d.clientes_pendentes); setVal('l-pendentes-nomes',d.clientes_pendentes_nomes);
+    setVal('l-meta-qtd',d.meta_clientes_qtd); setVal('l-total-cli',d.total_clientes);
+    setMetaCliItens((Array.isArray(d.meta_clientes_itens)&&d.meta_clientes_itens.length)?d.meta_clientes_itens:splitNomes(d.meta_clientes_nomes).map(n=>({cliente:n,tipo:''})));
+    setIndicItens('indic-itens', (Array.isArray(d.indicacoes_itens)&&d.indicacoes_itens.length)?d.indicacoes_itens:(d.indicacoes_nomes?[{indicou:d.indicacoes_nomes,indicado:'',fechou:(d.indicacoes>0)}]:[]));
+    setVal('dt-consultoria',d.destaque_consultoria);
+    atualizarControleHoras();
+    CONSULTORAS.forEach(c=>{
+      const cd=d[c.key]||{};
+      setVal(`l-${c.key}-vendas`,cd.vendas); setVal(`l-${c.key}-vendas-desc`,cd.vendas_desc);
+      setVal(`l-${c.key}-postagens`,cd.postagens); setVal(`l-${c.key}-satisfacao`,cd.satisfacao);
+      setVal(`l-${c.key}-conhecimentos`,cd.conhecimentos); setVal(`l-${c.key}-conhec-desc`,cd.conhec_desc);
+      setVal(`l-${c.key}-ajustes_ponto`,cd.ajustes_ponto);
+    });
+    window.destaqueFotos={};
+    (d.destaques||[]).forEach(dt=>{ setVal(`dt-${dt.consultora}`,dt.texto); setDestaqueFotos(dt.consultora, dt.fotos || (dt.foto?[dt.foto]:[])); });
+  } else if(setorAtual==='marketing') {
+    setVal('l-mkt-story-plan',d.mkt_story_plan); setVal('l-mkt-story-exec',d.mkt_story_exec);
+    setVal('l-mkt-feed-plan',d.mkt_feed_plan);   setVal('l-mkt-feed-exec',d.mkt_feed_exec);
+    setVal('l-mkt-vis-postagens',d.mkt_vis_postagens); setVal('l-mkt-vis-entregou', d.mkt_vis_entregou ?? d.mkt_vis_2500); atualizarVisLive();
+    setVal('l-mkt-tempo-qtd',d.mkt_tempo_qtd); setVal('l-mkt-tempo-desc',d.mkt_tempo_desc);
+    setVal('l-mkt-ocor-qtd',d.mkt_ocor_qtd);   setVal('l-mkt-ocor-desc',d.mkt_ocor_desc);
+    window.destaqueFotos={}; setDestaqueFotos('mktarte', d.mkt_artes||[]);
+  } else {
+    setVal('l-com-ocorrencias',d.com_ocorrencias);
+    setIndicItens('com-indic-itens', (Array.isArray(d.indicacoes_itens)&&d.indicacoes_itens.length)?d.indicacoes_itens:(d.indicacoes_nomes?[{indicou:d.indicacoes_nomes,indicado:'',fechou:(d.indicacoes>0)}]:[]));
+    // Mês novo usa o total com_*; mês antigo (por vendedora) é pré-somado para não perder nada ao reeditar.
+    const eq=equipeDoDoc(d);
+    const somaCampo=campo=>eq.reduce((s,c)=>s+(Number(d[c.key]?.[campo])||0),0);
+    const firstDesc=campo=>{ for(const c of eq){ const v=(d[c.key]?.[campo]||'').trim(); if(v) return v; } return ''; };
+    const getTot=(comF,campo)=>(d[comF]!=null&&d[comF]!=='')?d[comF]:(somaCampo(campo)||'');
+    const getDsc=(comF,campo)=>(d[comF]!=null&&d[comF]!=='')?d[comF]:firstDesc(campo);
+    setVal('l-com-venda_consultoria', getTot('com_venda_consultoria','venda_consultoria'));
+    setVal('l-com-venda_consultoria_desc', getDsc('com_venda_consultoria_desc','venda_consultoria_desc'));
+    setVal('l-com-venda_palestras', getTot('com_venda_palestras','venda_palestras'));
+    setVal('l-com-venda_palestras_desc', getDsc('com_venda_palestras_desc','venda_palestras_desc'));
+    setVal('l-com-cursos_inscritos', getTot('com_cursos_inscritos','cursos_inscritos'));
+    setVal('l-com-cursos_valor', getTot('com_cursos_valor','cursos_valor'));
+    setVal('l-com-cursos_desc', getDsc('com_cursos_desc','cursos_desc'));
+    setVal('l-com-cafes', getTot('com_cafes','cafes'));
+    setVal('l-com-cafes_desc', getDsc('com_cafes_desc','cafes_desc'));
+    setCafeOrigens(d.com_cafes_origens||[]);
+  }
+  // Reconstrói a lista de notas de satisfação (nomeadas + anônimas, a partir do que foi salvo)
+  const clientes=(d.satisfacao_clientes||[]).map(c=>({nota:c.nota,cliente:c.cliente}));
+  const restantes=(d.satisfacao_notas||[]).slice();
+  clientes.forEach(c=>{const idx=restantes.indexOf(c.nota); if(idx>-1) restantes.splice(idx,1);});
+  [...clientes, ...restantes.map(v=>({nota:v,cliente:''}))].forEach(s=>{
+    window.addNotaSat();
+    const id=satNotas[satNotas.length-1].id;
+    const row=document.getElementById(`sat-row-${id}`);
+    row.querySelector('.nota-num').value=s.nota??'';
+    row.querySelector('.nota-cli').value=s.cliente||'';
+    window.atualizarSat(id,'nota',s.nota??'');
+    window.atualizarSat(id,'cliente',s.cliente||'');
+  });
+}
+
+window.carregarParaEditarSeExistir=async()=>{
+  const mes=parseInt(document.getElementById('l-mes').value);
+  const ano=parseInt(document.getElementById('l-ano').value);
+  const aviso=document.getElementById('lancar-modo-aviso');
+  if(!mes||!ano) return;
+  // Ajusta a equipe do formulário para a equipe efetiva do mês selecionado e reconstrói as seções por pessoa.
+  sincronizarEquipe(mes,ano);
+  if(setorAtual==='consultoria'){ buildConsultSections(); buildDestaquesForm(); }
+  else { buildComercialVendSections(); }
+  limparFormLancar();
+  if(aviso) aviso.textContent='Verificando lançamento existente...';
+  try {
+    const snap=await getDocs(query(collection(db,colLancamentos()),where('mes','==',mes),where('ano','==',ano)));
+    if(!snap.empty) {
+      preencherFormLancar(snap.docs[0].data());
+      if(aviso) aviso.innerHTML=`✏️ <strong>Editando</strong> lançamento já salvo de ${MESES_NOME[mes]}/${ano} — altere os campos e clique em Salvar para atualizar.`;
+    } else if(aviso) {
+      aviso.textContent=`Novo lançamento para ${MESES_NOME[mes]}/${ano} — nenhum dado salvo ainda para este mês.`;
+    }
+  } catch(e) {
+    if(aviso) aviso.textContent='Erro ao verificar lançamento existente: '+e.message;
+  }
+};
+
+// ── CARREGAR DADOS ────────────────────────────────────────────
+window.carregarDados=async()=>{
+  const mes=parseInt(document.getElementById('sel-mes').value);
+  const ano=parseInt(document.getElementById('sel-ano').value);
+  document.getElementById('painel-loading').style.display='block';
+  document.getElementById('painel-body').style.display='none';
+  document.getElementById('painel-empty').style.display='none';
+
+  const snap=await getDocs(query(collection(db,colLancamentos()),where('mes','==',mes),where('ano','==',ano)));
+  const docs=snap.docs.map(d=>d.data());
+  document.getElementById('painel-loading').style.display='none';
+
+  if(!docs.length){ultimoLancamento=null;document.getElementById('painel-empty').style.display='block';return;}
+
+  const d=docs[0];
+  document.getElementById('painel-body').style.display='block';
+  renderIndicadoresList(d);
+  if(setorAtual==='consultoria') renderConsultGrid(d);
+  if(setorAtual==='consultoria'){ renderDestaques(d); }
+};
+let ultimoLancamento=null;
+
+function getSatMedia(d) {
+  if(d.satisfacao_media!==undefined&&d.satisfacao_media!==null) return Number(d.satisfacao_media);
+  const vals=equipeDoDoc(d).map(c=>Number(d[c.key]?.satisfacao)).filter(v=>!isNaN(v)&&v>0);
+  return vals.length?vals.reduce((a,b)=>a+b,0)/vals.length:null;
+}
+
+// ── DETALHE RICO POR INDICADOR (relatório robusto) ─────────────
+function splitNomes(str){ return (str||'').split(/[\/,;]+/).map(s=>s.trim()).filter(Boolean); }
+function chipsHtml(str){ const a=splitNomes(str); return a.length?`<div class="ind-chips">${a.map(n=>`<span class="ind-chip">${n}</span>`).join('')}</div>`:''; }
+function detRow(lbl,valHtml){ return `<div class="ind-det-row"><span class="ind-det-lbl">${lbl}</span><span class="ind-det-val">${valHtml}</span></div>`; }
+function detNomes(lbl,str){ const h=chipsHtml(str); return h?`<div class="ind-det-row"><span class="ind-det-lbl">${lbl}</span>${h}</div>`:''; }
+
+function detalheIndicador(ind,d) {
+  const k=ind.key; const rows=[];
+  if(k==='plan_story'){ rows.push(detRow('Planejado', (d.mkt_story_plan??'—')+' postagens')); rows.push(detRow('Executado', (d.mkt_story_exec??'—')+' postagens')); return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:''; }
+  if(k==='plan_feed'){ rows.push(detRow('Planejado', (d.mkt_feed_plan??'—')+' postagens')); rows.push(detRow('Executado', (d.mkt_feed_exec??'—')+' postagens')); return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:''; }
+  if(k==='visualizacoes'){
+    const ent=d.mkt_vis_entregou ?? d.mkt_vis_2500;
+    const meta=(d.mkt_vis_meta!=null&&d.mkt_vis_meta!=='')?d.mkt_vis_meta:visMeta(d.mkt_vis_postagens);
+    rows.push(detRow('Total de postagens', d.mkt_vis_postagens??'—'));
+    rows.push(detRow('Meta (70% do total)', (meta||'—')+' (referência)'));
+    rows.push(detRow('Entregue (≥ 1.500 views)', (ent??'—')+(d.mkt_vis_postagens?` de ${d.mkt_vis_postagens}`:'')));
+    if(Array.isArray(d.mkt_artes)&&d.mkt_artes.length){
+      rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Artes do mês</span><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px">${d.mkt_artes.map(f=>`<img src="${f}" alt="Arte do mês" style="width:120px;height:120px;object-fit:cover;border-radius:8px;border:1px solid var(--border);cursor:pointer" onclick="abrirFotoDestaque(this.src)">`).join('')}</div></div>`);
+    }
+    return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:'';
+  }
+  if(k==='tempo_resposta' && setorAtual==='marketing'){ if(d.mkt_tempo_desc) rows.push(detRow('Descrição', d.mkt_tempo_desc)); return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:''; }
+  if(k==='ocorrencias' && setorAtual==='marketing'){ if(d.mkt_ocor_desc) rows.push(detRow('Descrição', d.mkt_ocor_desc)); return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:''; }
+  if(k==='controle_horas'){
+    if(d.horas_previstas) rows.push(detRow('Horas Previstas', d.horas_previstas));
+    if(d.horas_executadas) rows.push(detRow('Horas Executadas', d.horas_executadas));
+  } else if(k==='satisfacao'){
+    const resp=(d.satisfacao_clientes||[]).filter(r=>r&&(r.cliente||r.nota!=null));
+    if(resp.length){
+      rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Respostas dos clientes (${resp.length})</span>${resp.map(r=>`<div class="ind-resp"><span class="ind-resp-nota">${r.nota??'—'}</span><span class="ind-resp-txt">${r.cliente||''}</span></div>`).join('')}</div>`);
+    } else if(Array.isArray(d.satisfacao_notas)&&d.satisfacao_notas.length){
+      rows.push(detRow('Notas', d.satisfacao_notas.join(' · ')));
+    }
+  } else if(k==='meta_clientes'){
+    if(d.meta_clientes_qtd&&d.total_clientes) rows.push(detRow('Atingimento', `${d.meta_clientes_qtd} de ${d.total_clientes} clientes`));
+    if(Array.isArray(d.meta_clientes_itens)&&d.meta_clientes_itens.length){
+      rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Clientes que bateram a meta</span><div class="ind-chips">${d.meta_clientes_itens.map(x=>`<span class="ind-chip">${x.cliente}${x.tipo?` — ${x.tipo}`:''}</span>`).join('')}</div></div>`);
+    } else { const r=detNomes('Clientes que bateram a meta', d.meta_clientes_nomes); if(r) rows.push(r); }
+  } else if(k==='indicacoes'){
+    if(Array.isArray(d.indicacoes_itens)&&d.indicacoes_itens.length){
+      rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Indicações</span><div class="ind-chips">${d.indicacoes_itens.map(x=>`<span class="ind-chip">${x.indicou||'?'} → ${x.indicado||'?'} ${textoStatusIndic(x)}</span>`).join('')}</div></div>`);
+    } else { const r=detNomes('Indicações que fecharam', d.indicacoes_nomes); if(r) rows.push(r); }
+  } else if(k==='clientes_novos'){ const r=detNomes('Novos clientes', d.clientes_novos_nomes); if(r) rows.push(r);
+  } else if(k==='clientes_finalizados'){ const r=detNomes('Clientes finalizados', d.clientes_finalizados_nomes); if(r) rows.push(r);
+  } else if(k==='clientes_excederam'){ const r=detNomes('Clientes que excederam horas', d.clientes_excederam_nomes); if(r) rows.push(r);
+  } else if(k==='clientes_pendentes'){ const r=detNomes('Clientes com horas pendentes', d.clientes_pendentes_nomes); if(r) rows.push(r);
+  } else if(['vendas_eq','postagens_eq','conhec_eq','ajustes_ponto_eq'].includes(k)){
+    const equipe=equipeDoDoc(d);
+    const campo={vendas_eq:'vendas',postagens_eq:'postagens',conhec_eq:'conhecimentos',ajustes_ponto_eq:'ajustes_ponto'}[k];
+    const linhas=equipe.map(c=>`${c.nome}: <strong>${Number(d[c.key]?.[campo])||0}</strong>`).join(' &nbsp;·&nbsp; ');
+    if(equipe.length) rows.push(detRow('Por consultora', linhas));
+  } else if(['venda_consultoria','venda_cursos','venda_palestras','cafes'].includes(k)){
+    const totalField={venda_consultoria:'com_venda_consultoria',venda_cursos:'com_cursos_inscritos',venda_palestras:'com_venda_palestras',cafes:'com_cafes'}[k];
+    const comDesc={venda_consultoria:'com_venda_consultoria_desc',venda_cursos:'com_cursos_desc',venda_palestras:'com_venda_palestras_desc',cafes:'com_cafes_desc'}[k];
+    const temTotal = d[totalField]!==undefined && d[totalField]!==null && d[totalField]!=='';
+    if(temTotal){
+      const desc=(d[comDesc]||'').trim(); if(desc) rows.push(detRow('Descrição', desc));
+    } else {
+      const equipe=equipeDoDoc(d);
+      const campo={venda_consultoria:'venda_consultoria',venda_cursos:'cursos_inscritos',venda_palestras:'venda_palestras',cafes:'cafes'}[k];
+      const campoDesc={venda_consultoria:'venda_consultoria_desc',venda_cursos:'cursos_desc',venda_palestras:'venda_palestras_desc',cafes:'cafes_desc'}[k];
+      const ehRS=(k==='venda_consultoria'||k==='venda_palestras');
+      const fmtP=v=>ehRS?`R$ ${Number(v||0).toLocaleString('pt-BR')}`:Number(v||0);
+      const linhas=equipe.map(c=>{const desc=(d[c.key]?.[campoDesc]||'').trim();return `${c.nome}: <strong>${fmtP(d[c.key]?.[campo])}</strong>${desc?` <span style="color:var(--muted)">(${desc})</span>`:''}`;}).join('<br>');
+      if(equipe.length) rows.push(detRow('Por vendedora', linhas));
+    }
+    if(k==='venda_cursos'){ const val=(d.com_cursos_valor!=null&&d.com_cursos_valor!=='')?Number(d.com_cursos_valor):equipeDoDoc(d).reduce((s,c)=>s+Number(d[c.key]?.cursos_valor||0),0); if(val) rows.push(detRow('Valor em cursos', `R$ ${Number(val).toLocaleString('pt-BR')}`)); }
+    if(k==='cafes'){
+      if(Array.isArray(d.com_cafes_origens)&&d.com_cafes_origens.length){
+        rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Por origem</span><div class="ind-chips">${d.com_cafes_origens.map(x=>`<span class="ind-chip">${x.origem||'—'}: <strong>${x.qtd??0}</strong></span>`).join('')}</div></div>`);
+      }
+      const lk=cafeLinkDoDoc(d); if(lk) rows.push(`<div class="ind-det-row"><span class="ind-det-lbl">Planilha de Cafés</span>${chipLink(lk)}</div>`);
+    }
+  }
+  return rows.length?`<div class="ind-detalhe">${rows.join('')}</div>`:'';
+}
+
+function renderIndicadoresList(d) {
+  ultimoLancamento=d;
+  const mes=parseInt(document.getElementById('sel-mes').value);
+  const ano=parseInt(document.getElementById('sel-ano').value);
+
+  document.getElementById('indicadores-lista').innerHTML=INDICADORES.filter(ind=>ind.ativo!==false).map(ind=>{
+    const val=ind.getValor(d);
+    const meta=METAS_EQ[ind.key];
+    const nota=avaliar(val,meta);
+    const valTxt=(val===null||val===undefined||val==='')?'—':(ind.fmt?ind.fmt(val):String(val));
+    const detalhe=detalheIndicador(ind,d);
+    const planos=planosDoIndicador(ind.label,mes,ano);
+    return `<div class="indicador-block">
+      <div class="indicador-head">
+        <div class="indicador-nome">${ind.label}</div>
+        <div class="indicador-valores">
+          <div class="indicador-val">${valTxt}</div>
+          ${meta?badge(nota):''}
+        </div>
+      </div>
+      ${detalhe}
+      <div class="indicador-plano-wrap">
+        <div class="indicador-plano-label">Plano${planos.length>1?'s':''} de Ação${planos.length>1?` (${planos.length})`:''}</div>
+        ${planos.map(renderPlanoCardCompacto).join('')}
+        <button class="btn-add-plano" onclick="abrirModalPlano('${ind.label.replace(/'/g,"\\'")}')">+ Adicionar${planos.length?' outro':''} Plano de Ação</button>
+      </div>
+    </div>`;
+  }).join('');
+
+  renderOutrosPlanos(mes,ano);
+}
+
+function renderPlanoCardCompacto(p) {
+  return `<div class="indicador-plano-card" style="margin-bottom:6px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;gap:6px;margin-bottom:6px">
+      <div style="flex:1">
+        ${p.o_que?`<div class="plano-row" style="margin-bottom:3px"><span class="pr-label">O que?</span><span class="pr-val">${p.o_que}</span></div>`:''}
+      </div>
+      <div style="display:flex;gap:4px;flex-shrink:0">
+        <button onclick="editarPlano('${p.id}')" style="background:none;border:1px solid var(--border);color:var(--primary);border-radius:6px;padding:3px 7px;cursor:pointer;font-size:.72rem">✏️</button>
+        <button class="btn-del-plano" onclick="deletarPlano('${p.id}')">🗑️</button>
+      </div>
+    </div>
+    <div class="plano-footer" style="margin-top:0;border-top:none;padding-top:0">
+      ${p.quem?`<span class="plano-who">👤 ${p.quem}</span>`:''}
+      ${p.quando?`<span class="plano-when">📅 ${p.quando}</span>`:''}
+      ${badgeStatus(statusPlano(p))}
+    </div>
+  </div>`;
+}
+
+function renderOutrosPlanos(mes,ano) {
+  const canonLabels=INDICADORES.map(i=>i.label);
+  const orfaos=todosPlanos.filter(p=>p.mes===mes&&p.ano===ano&&!canonLabels.includes(canonIndicador(p.indicador)));
+  const sec=document.getElementById('outros-planos-section');
+  if(!orfaos.length){sec.style.display='none';return;}
+  sec.style.display='block';
+  document.getElementById('outros-planos-lista').innerHTML=orfaos.map(p=>`
+    <div class="plano-card">
+      <div class="plano-card-header">
+        <span class="plano-indicador">${p.indicador||'—'}</span>
+        <div style="display:flex;align-items:center;gap:6px">
+          <button onclick="editarPlano('${p.id}')" style="background:none;border:1px solid var(--border);color:var(--primary);border-radius:6px;padding:3px 8px;cursor:pointer;font-size:.75rem;font-weight:600">✏️ Editar</button>
+          <button class="btn-del-plano" onclick="deletarPlano('${p.id}')">🗑️</button>
+        </div>
+      </div>
+      ${p.o_que?`<div class="plano-row"><span class="pr-label">O que?</span><span class="pr-val">${p.o_que}</span></div>`:''}
+      <div class="plano-footer">
+        ${p.quem?`<span class="plano-who">👤 ${p.quem}</span>`:''}
+        ${p.quando?`<span class="plano-when">📅 ${p.quando}</span>`:''}
+      </div>
+    </div>`).join('');
+}
+
+function refreshPlanosView() {
+  if(ultimoLancamento) renderIndicadoresList(ultimoLancamento);
+}
+
+function renderConsultGrid(d) {
+  // Nota de satisfação da equipe (destaque no topo da grade)
+  const notaEl=document.getElementById('grade-satisfacao-nota');
+  const sat=getSatMedia(d);
+  if(sat!==null){
+    notaEl.innerHTML=`<div style="display:flex;align-items:center;gap:8px;background:var(--card2);border:1px solid var(--border);border-radius:12px;padding:10px 14px;margin-bottom:12px">
+      <span style="font-size:.82rem;color:var(--muted);font-weight:600">⭐ Pesquisa de Satisfação (equipe):</span>
+      <span style="font-size:1.15rem;font-weight:800;color:var(--primary)">${sat.toFixed(2)}</span>${badge(avaliar(sat,METAS_EQ.satisfacao))}</div>`;
+  } else notaEl.innerHTML='';
+
+  const linhas = setorAtual==='comercial'
+    ? c=>{const cd=d[c.key]||{}; const dsc=v=>{const t=(v||'').trim();return t?` (${t})`:'';}; return [
+        {label:'Venda Consultoria',val:(cd.venda_consultoria!=null?`R$ ${Number(cd.venda_consultoria).toLocaleString('pt-BR')}`:'—')+dsc(cd.venda_consultoria_desc)},
+        {label:'Venda Cursos',val:(cd.cursos_inscritos!=null?`${cd.cursos_inscritos} inscritos`:'—')+dsc(cd.cursos_desc)},
+        {label:'Venda Palestras',val:(cd.venda_palestras!=null?`R$ ${Number(cd.venda_palestras).toLocaleString('pt-BR')}`:'—')+dsc(cd.venda_palestras_desc)},
+        {label:'Cafés',val:(cd.cafes??'—')+dsc(cd.cafes_desc)},
+      ];}
+    : c=>{const cd=d[c.key]||{}; return [
+        {label:'Vendas',val:cd.vendas??'—',meta:METAS_IND.vendas},
+        {label:'Postagens',val:cd.postagens??'—',meta:METAS_IND.postagens},
+        {label:'Conhecimentos',val:cd.conhecimentos??'—',meta:METAS_IND.conhecimentos},
+        {label:'Satisfação',val:cd.satisfacao!=null?Number(cd.satisfacao).toFixed(1):'—',meta:METAS_IND.satisfacao},
+        {label:'Ajustes de Ponto',val:cd.ajustes_ponto??'—',meta:METAS_IND.ajustes_ponto},
+      ];};
+
+  document.getElementById('consult-grid').innerHTML=equipeDoDoc(d).map(c=>`
+    <div class="consult-card">
+      <div class="c-header"><div class="c-avatar">${c.ini}</div><div class="c-nome">${c.nome}</div></div>
+      ${linhas(c).map(i=>`
+      <div class="c-ind-row">
+        <div class="c-ind-label">${i.label}</div>
+        <div style="display:flex;align-items:center;gap:6px"><span style="font-weight:700">${i.val}</span>${i.meta?badge(avaliar(i.val==='—'?null:i.val,i.meta)):''}</div>
+      </div>`).join('')}
+    </div>`).join('');
+}
+
+function renderDestaques(d) {
+  const destaques=d.destaques||[];
+  const temConsultoria=d.destaque_consultoria&&d.destaque_consultoria.trim();
+  const sec=document.getElementById('destaques-section');
+  if(!destaques.length&&!temConsultoria){sec.style.display='none';return;}
+  sec.style.display='block';
+
+  let html='';
+  if(temConsultoria) html+=`<div class="destaque-item">
+    <div class="destaque-ini" style="background:var(--gold);color:#000">FC</div>
+    <div><div class="destaque-text">${d.destaque_consultoria}</div><div class="destaque-nome">Consultoria</div></div>
+  </div>`;
+
+  html+=destaques.map(dt=>{
+    const c=equipeDoDoc(d).find(x=>x.key===dt.consultora)||{ini:'★',nome:dt.consultora||'Consultora'};
+    const fotos = dt.fotos || (dt.foto?[dt.foto]:[]);
+    const fotosHtml = fotos.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">${fotos.map(f=>`<img src="${f}" alt="Foto ${c.nome}" style="width:120px;height:120px;object-fit:cover;border-radius:10px;border:1px solid var(--border);cursor:pointer" onclick="abrirFotoDestaque(this.src)">`).join('')}</div>` : '';
+    return `<div class="destaque-item">
+      <div class="destaque-ini">${c.ini}</div>
+      <div style="flex:1">
+        ${dt.texto?`<div class="destaque-text">${dt.texto}</div>`:''}
+        <div class="destaque-nome">${c.nome}</div>
+        ${fotosHtml}
+      </div>
+    </div>`;
+  }).join('');
+
+  document.getElementById('destaques-lista').innerHTML=html;
+}
+
+// ── SALVAR LANÇAMENTO ─────────────────────────────────────────
+window.salvarLancamento=()=>{
+  const mes=parseInt(document.getElementById('l-mes').value);
+  const ano=parseInt(document.getElementById('l-ano').value);
+  sincronizarEquipe(mes,ano); // grava por pessoa conforme a equipe efetiva do mês
+  const vals=satNotas.map(s=>s.nota).filter(v=>v!==null&&!isNaN(v));
+  const satMedia=vals.length?Number((vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(4)):null;
+  const strOuNull=id=>{const el=document.getElementById(id);return el&&el.value.trim()?el.value.trim():null;};
+
+  let payload, resumoExtra='';
+
+  if(setorAtual==='marketing') {
+    payload={
+      mes,ano,data:new Date().toISOString().slice(0,10),criadoEm:new Date().toISOString(),
+      mkt_story_plan: numOuNull('l-mkt-story-plan'), mkt_story_exec: numOuNull('l-mkt-story-exec'),
+      mkt_feed_plan:  numOuNull('l-mkt-feed-plan'),  mkt_feed_exec:  numOuNull('l-mkt-feed-exec'),
+      mkt_vis_postagens: numOuNull('l-mkt-vis-postagens'), mkt_vis_entregou: numOuNull('l-mkt-vis-entregou'), mkt_vis_meta: visMeta(numOuNull('l-mkt-vis-postagens'))||null,
+      mkt_tempo_qtd: numOuNull('l-mkt-tempo-qtd'), mkt_tempo_desc: strOuNull('l-mkt-tempo-desc'),
+      mkt_ocor_qtd:  numOuNull('l-mkt-ocor-qtd'),  mkt_ocor_desc:  strOuNull('l-mkt-ocor-desc'),
+      mkt_artes: (window.destaqueFotos&&window.destaqueFotos.mktarte)||[],
+    };
+  } else if(setorAtual==='comercial') {
+    payload={
+      mes,ano,data:new Date().toISOString().slice(0,10),criadoEm:new Date().toISOString(),
+      com_ocorrencias:       numOuNull('l-com-ocorrencias'),
+      indicacoes_itens:      lerIndicItens('com-indic-itens'),
+      indicacoes:            lerIndicItens('com-indic-itens').length ? lerIndicItens('com-indic-itens').filter(x=>x.fechou).length : null,
+      cafe_link_geral:       cafeLinkComercial||null,
+      satisfacao_notas:  vals,
+      satisfacao_clientes:satNotas.filter(s=>s.cliente).map(s=>({nota:s.nota,cliente:s.cliente})),
+      satisfacao_media:  satMedia,
+    };
+    Object.assign(payload,{
+      com_venda_consultoria:      numOuNull('l-com-venda_consultoria'),
+      com_venda_consultoria_desc: strOuNull('l-com-venda_consultoria_desc'),
+      com_venda_palestras:        numOuNull('l-com-venda_palestras'),
+      com_venda_palestras_desc:   strOuNull('l-com-venda_palestras_desc'),
+      com_cursos_inscritos:       numOuNull('l-com-cursos_inscritos'),
+      com_cursos_valor:           numOuNull('l-com-cursos_valor'),
+      com_cursos_desc:            strOuNull('l-com-cursos_desc'),
+      com_cafes:                  numOuNull('l-com-cafes'),
+      com_cafes_desc:             strOuNull('l-com-cafes_desc'),
+      com_cafes_origens:          lerCafeOrigens(),
+    });
+  } else {
+    const metaQtd=numOuNull('l-meta-qtd');
+    const totalCli=numOuNull('l-total-cli');
+    const metaPct=metaQtd&&totalCli?Math.round(metaQtd/totalCli*100):null;
+    const destaques=CONSULTORAS.map(c=>({consultora:c.key,texto:(document.getElementById(`dt-${c.key}`)?.value||'').trim(),fotos:(window.destaqueFotos&&window.destaqueFotos[c.key])||[]})).filter(d=>d.texto||d.fotos.length);
+    const destaque_consultoria=(document.getElementById('dt-consultoria')?.value||'').trim();
+
+    const horasPrevStr=strOuNull('l-horas-prev');
+    const horasExecStr=strOuNull('l-horas-exec');
+    const horasPrevNum=parseHoras(horasPrevStr);
+    const horasExecNum=parseHoras(horasExecStr);
+    const controleHorasPct=(horasPrevNum&&horasExecNum!==null)?Number((horasExecNum/horasPrevNum*100).toFixed(1)):null;
+
+    payload={
+      mes,ano,data:new Date().toISOString().slice(0,10),criadoEm:new Date().toISOString(),
+      controle_horas_pct:controleHorasPct,
+      horas_previstas:   horasPrevStr,
+      horas_executadas:  horasExecStr,
+      clientes_iniciaram:numOuNull('l-iniciaram'),
+      clientes_novos:    numOuNull('l-clientes'),
+      clientes_novos_nomes:     strOuNull('l-novos-nomes'),
+      clientes_finalizados:     numOuNull('l-finalizados'),
+      clientes_finalizados_nomes:strOuNull('l-finalizados-nomes'),
+      clientes_excederam:       numOuNull('l-excederam'),
+      clientes_excederam_nomes: strOuNull('l-excederam-nomes'),
+      clientes_pendentes:       numOuNull('l-pendentes'),
+      clientes_pendentes_nomes: strOuNull('l-pendentes-nomes'),
+      meta_clientes_qtd: metaQtd,
+      total_clientes:    totalCli,
+      meta_clientes_pct: metaPct,
+      meta_clientes_itens: lerMetaCliItens(),
+      meta_clientes_nomes: lerMetaCliItens().map(x=>x.cliente).join(', ')||null,
+      indicacoes_itens:  lerIndicItens('indic-itens'),
+      indicacoes:        lerIndicItens('indic-itens').length ? lerIndicItens('indic-itens').filter(x=>x.fechou).length : null,
+      satisfacao_notas:  vals,
+      satisfacao_clientes:satNotas.filter(s=>s.cliente).map(s=>({nota:s.nota,cliente:s.cliente})),
+      satisfacao_media:  satMedia,
+      destaques,
+      destaque_consultoria: destaque_consultoria||null,
+    };
+    CONSULTORAS.forEach(c=>{
+      payload[c.key]={
+        vendas:numOuNull(`l-${c.key}-vendas`),vendas_desc:document.getElementById(`l-${c.key}-vendas-desc`)?.value||'',
+        postagens:numOuNull(`l-${c.key}-postagens`),
+        satisfacao:numOuNull(`l-${c.key}-satisfacao`),
+        conhecimentos:numOuNull(`l-${c.key}-conhecimentos`),conhec_desc:document.getElementById(`l-${c.key}-conhec-desc`)?.value||'',
+        ajustes_ponto:numOuNull(`l-${c.key}-ajustes_ponto`),
+      };
+    });
+    resumoExtra=`\nDestaques: ${destaques.length}`;
+  }
+
+  document.getElementById('modal-confirm-txt').textContent=
+    `Salvar lançamento de ${MESES_NOME[mes]}/${ano}?\nSatisfação: ${satMedia!==null?satMedia.toFixed(2)+' ('+vals.length+' aval.)':'—'}${resumoExtra}\nEste lançamento substituirá dados existentes para este mês.`;
+  pendingPayload=payload;
+  document.getElementById('modal-confirm').classList.add('open');
+};
+
+window.confirmarSalvar=async()=>{
+  if(!pendingPayload) return;
+  fecharModal();
+  try {
+    const {mes,ano}=pendingPayload;
+    const snap=await getDocs(query(collection(db,colLancamentos()),where('mes','==',mes),where('ano','==',ano)));
+    if(!snap.empty) await setDoc(doc(db,colLancamentos(),snap.docs[0].id),pendingPayload);
+    else await addDoc(collection(db,colLancamentos()),pendingPayload);
+    pendingPayload=null;
+    toast('✅ Lançamento salvo!');
+    document.getElementById('sel-mes').value=mes;
+    document.getElementById('sel-ano').value=ano;
+    satNotas=[];satIdCounter=0;
+    document.getElementById('sat-lista').innerHTML='';
+    document.getElementById('sat-media-live').textContent='Adicione notas para ver a média';
+    showTab('painel',document.querySelector('.tab-btn'));
+    await carregarDados();
+  }catch(e){toast('❌ Erro: '+e.message);}
+};
+
+function numOuNull(id) { const el=document.getElementById(id); if(!el||el.value==='') return null; return Number(el.value); }
+
+// ── DASHBOARD ─────────────────────────────────────────────────
+async function carregarDashboard() {
+  const ano=parseInt(document.getElementById('sel-ano').value);
+  document.getElementById('dash-loading').style.display='block';
+  document.getElementById('dash-body').style.display='none';
+  document.getElementById('dash-empty').style.display='none';
+
+  const snap=await getDocs(query(collection(db,colLancamentos()),where('ano','==',ano)));
+  const todos={};
+  snap.docs.forEach(d=>{const dt=d.data();todos[dt.mes]=dt;});
+  if(!Object.keys(todos).length){document.getElementById('dash-loading').style.display='none';document.getElementById('dash-empty').style.display='block';return;}
+
+  document.getElementById('dash-loading').style.display='none';
+  document.getElementById('dash-body').style.display='block';
+  const mesSel=parseInt(document.getElementById('sel-mes').value);
+  document.getElementById('dash-kpis-titulo').textContent=`KPIs de ${MESES_NOME[mesSel]||''}/${ano}`;
+  renderDashKpis(todos[mesSel]||null);
+  renderDashCharts(todos);
+  renderDashTabela(todos, ano);
+}
+
+// KPIs do mês selecionado (um card por indicador, colorido por status)
+function renderDashKpis(d) {
+  const el=document.getElementById('dash-kpis');
+  if(!d){ el.innerHTML=`<div class="empty" style="grid-column:1/-1"><p>Sem lançamento no mês selecionado.</p></div>`; return; }
+  el.innerHTML=INDICADORES.filter(i=>i.ativo!==false).map(ind=>{
+    const val=ind.getValor(d);
+    const nota=avaliar(val,METAS_EQ[ind.key]);
+    const valTxt=(val===null||val===undefined||val==='')?'—':(ind.fmt?ind.fmt(val):String(val));
+    return `<div class="bi-kpi ${nota}">
+      <div class="bi-kpi-lbl">${ind.label}</div>
+      <div class="bi-kpi-val">${valTxt}</div>
+      ${METAS_EQ[ind.key]?badge(nota):''}
+    </div>`;
+  }).join('');
+}
+
+// Um mini-gráfico de barras por indicador (evolução no ano + linha de meta)
+function renderDashCharts(todos) {
+  const meses=[1,2,3,4,5,6,7,8,9,10,11,12];
+  document.getElementById('dash-charts').innerHTML=INDICADORES.filter(i=>i.ativo!==false).map(ind=>{
+    const meta=METAS_EQ[ind.key];
+    const serie=meses.map(m=>{ const v=todos[m]?ind.getValor(todos[m]):null; return (v===null||v===undefined||v==='')?null:Number(v); });
+    const temDado=serie.some(v=>v!==null);
+    if(!temDado) return '';
+    const alvo = meta?(meta.tipo==='maior'?meta.ouro:meta.bronze):null;
+    const maxV=Math.max(...serie.filter(v=>v!==null), alvo||0, 1);
+    const W=680,H=150,pl=8,pr=8,pt=12,pb=20, w=W-pl-pr, h=H-pt-pb;
+    const bw=w/12*0.62, gap=w/12;
+    const barras=serie.map((v,i)=>{
+      const x=pl+i*gap+(gap-bw)/2;
+      if(v===null) return `<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="9" fill="#CBD5E1">${MESES_ABREV[i+1]}</text>`;
+      const bh=Math.max(2,(v/maxV)*h);
+      const y=pt+h-bh;
+      const nota=avaliar(v,meta);
+      const cor={Ouro:'#CA8A04',Prata:'#94A3B8',Bronze:'#B45309',Fora:'#DC2626','sem-dado':'#CBD5E1'}[nota]||'#1A2F4A';
+      return `<rect x="${x}" y="${y}" width="${bw}" height="${bh}" rx="2" fill="${cor}"/>
+        <text x="${x+bw/2}" y="${y-3}" text-anchor="middle" font-size="8.5" fill="#64748B">${ind.fmt&&ind.key!=='satisfacao'?String(v):(Math.round(v*100)/100)}</text>
+        <text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="9" fill="#94A3B8">${MESES_ABREV[i+1]}</text>`;
+    }).join('');
+    const linhaMeta = alvo!=null ? (()=>{ const y=pt+h-Math.min(alvo,maxV)/maxV*h; return `<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#C9A84C" stroke-width="1.3" stroke-dasharray="5 4"/>`;})() : '';
+    return `<div class="bi-chart-card">
+      <div class="bi-chart-head"><span class="bi-chart-nome">${ind.label}</span>${meta?`<span class="bi-chart-meta">Meta ${meta.tipo==='maior'?'Ouro ≥':'Ouro ≤'} ${alvo}${meta.unit||''} · linha dourada</span>`:''}</div>
+      <svg width="100%" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${linhaMeta}${barras}</svg>
+    </div>`;
+  }).join('') || `<div class="empty"><p>Sem dados no ano para os gráficos.</p></div>`;
+}
+
+// Tabela-resumo anual: meses × indicadores, célula colorida por status
+function renderDashTabela(todos, ano) {
+  const meses=[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>todos[m]);
+  const inds=INDICADORES.filter(i=>i.ativo!==false);
+  if(!meses.length){ document.getElementById('dash-tabela').innerHTML=''; return; }
+  const head=`<tr><th>Mês</th>${inds.map(i=>`<th>${i.label}</th>`).join('')}</tr>`;
+  const body=meses.map(m=>{
+    const d=todos[m];
+    const cels=inds.map(ind=>{
+      const v=ind.getValor(d);
+      const nota=avaliar(v,METAS_EQ[ind.key]);
+      const txt=(v===null||v===undefined||v==='')?'—':(ind.fmt?ind.fmt(v):String(v));
+      return `<td><span class="bi-cell ${nota}">${txt}</span></td>`;
+    }).join('');
+    return `<tr><td>${MESES_ABREV[m]}/${String(ano).slice(2)}</td>${cels}</tr>`;
+  }).join('');
+  document.getElementById('dash-tabela').innerHTML=`<table class="bi-tabela"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+// ── APRESENTAÇÃO PPT ──────────────────────────────────────────
+function detalhePPT(ind,d) {
+  const k=ind.key, out=[], nomes=s=>splitNomes(s).join(', ');
+  if(k==='plan_story'){ out.push(['Planejado', String(d.mkt_story_plan??'—')+' postagens']); out.push(['Executado', String(d.mkt_story_exec??'—')+' postagens']); return out; }
+  if(k==='plan_feed'){ out.push(['Planejado', String(d.mkt_feed_plan??'—')+' postagens']); out.push(['Executado', String(d.mkt_feed_exec??'—')+' postagens']); return out; }
+  if(k==='visualizacoes'){ const ent=d.mkt_vis_entregou ?? d.mkt_vis_2500; const meta=(d.mkt_vis_meta!=null&&d.mkt_vis_meta!=='')?d.mkt_vis_meta:visMeta(d.mkt_vis_postagens); out.push(['Total de postagens', String(d.mkt_vis_postagens??'—')]); out.push(['Meta (70%)', String(meta||'—')]); out.push(['Entregue (≥ 1.500 views)', String(ent??'—')]); return out; }
+  if(k==='tempo_resposta' && setorAtual==='marketing'){ if(d.mkt_tempo_desc)out.push(['Descrição', d.mkt_tempo_desc]); return out; }
+  if(k==='ocorrencias' && setorAtual==='marketing'){ if(d.mkt_ocor_desc)out.push(['Descrição', d.mkt_ocor_desc]); return out; }
+  if(k==='controle_horas'){ if(d.horas_previstas)out.push(['Horas Previstas',d.horas_previstas]); if(d.horas_executadas)out.push(['Horas Executadas',d.horas_executadas]); if(d.controle_horas_pct!=null)out.push(['Aproveitamento',Number(d.controle_horas_pct).toFixed(1)+'%']); }
+  else if(k==='satisfacao'){ const sm=getSatMedia(d); if(sm!=null)out.push(['Média da equipe',sm.toFixed(2)+(d.satisfacao_notas?.length?`  (${d.satisfacao_notas.length} avaliações)`:'')]); (d.satisfacao_clientes||[]).filter(r=>r&&(r.cliente||r.nota!=null)).forEach(r=>out.push([`Nota ${r.nota??'—'}`, (r.cliente||'—')])); }
+  else if(k==='meta_clientes'){ if(d.meta_clientes_qtd&&d.total_clientes)out.push(['Atingimento',`${d.meta_clientes_qtd} de ${d.total_clientes} clientes`]); if(Array.isArray(d.meta_clientes_itens)&&d.meta_clientes_itens.length)out.push(['Bateram a meta', d.meta_clientes_itens.map(x=>x.cliente+(x.tipo?` (${x.tipo})`:'')).join(', ')]); else if(d.meta_clientes_nomes)out.push(['Bateram a meta',nomes(d.meta_clientes_nomes)]); }
+  else if(k==='indicacoes'){ if(Array.isArray(d.indicacoes_itens)&&d.indicacoes_itens.length)out.push(['Indicações', d.indicacoes_itens.map(x=>`${x.indicou||'?'} → ${x.indicado||'?'} (${statusIndic(x)==='sim'?'fechou':statusIndic(x)==='negociacao'?'em negociação':'não fechou'})`).join('; ')]); else if(d.indicacoes_nomes)out.push(['Indicações que fecharam',nomes(d.indicacoes_nomes)]); }
+  else if(k==='clientes_iniciaram'){ if(d.clientes_iniciaram!=null)out.push(['Clientes atendidos no mês',String(d.clientes_iniciaram)]); }
+  else if(k==='clientes_novos'&&d.clientes_novos_nomes)out.push(['Novos clientes',nomes(d.clientes_novos_nomes)]);
+  else if(k==='clientes_finalizados'&&d.clientes_finalizados_nomes)out.push(['Finalizados',nomes(d.clientes_finalizados_nomes)]);
+  else if(k==='clientes_excederam'&&d.clientes_excederam_nomes)out.push(['Excederam horas',nomes(d.clientes_excederam_nomes)]);
+  else if(k==='clientes_pendentes'&&d.clientes_pendentes_nomes)out.push(['Horas pendentes',nomes(d.clientes_pendentes_nomes)]);
+  else if(['vendas_eq','postagens_eq','conhec_eq'].includes(k)){ const campo={vendas_eq:'vendas',postagens_eq:'postagens',conhec_eq:'conhecimentos'}[k]; const descC={vendas_eq:'vendas_desc',conhec_eq:'conhec_desc'}[k]; equipeDoDoc(d).forEach(c=>{const v=Number(d[c.key]?.[campo])||0; const desc=descC?(d[c.key]?.[descC]||''):''; out.push([c.nome, desc?`${v} — ${desc}`:String(v)]);}); }
+  else if(['venda_consultoria','venda_cursos','venda_palestras','cafes'].includes(k)){ const campo={venda_consultoria:'venda_consultoria',venda_cursos:'cursos_inscritos',venda_palestras:'venda_palestras',cafes:'cafes'}[k]; const campoDesc={venda_consultoria:'venda_consultoria_desc',venda_cursos:'cursos_desc',venda_palestras:'venda_palestras_desc',cafes:'cafes_desc'}[k]; const rs=(k==='venda_consultoria'||k==='venda_palestras'); equipeDoDoc(d).forEach(c=>{const v=d[c.key]?.[campo]; const desc=(d[c.key]?.[campoDesc]||'').trim(); const vt=rs?`R$ ${Number(v||0).toLocaleString('pt-BR')}`:String(Number(v||0)); out.push([c.nome, desc?`${vt} — ${desc}`:vt]);}); if(k==='cafes'){ const lk=linkSeguro(cafeLinkDoDoc(d)); if(lk) out.push(['Planilha de Cafés', lk]); } }
+  return out;
+}
+// Série anual de um indicador -> texto "Jan 2 · Fev 4 · ..."
+function evoLinhaPPT(ind, todosAno){
+  const parts=[];
+  for(let m=1;m<=12;m++){ const dd=todosAno[m]; if(!dd)continue; const v=ind.getValor(dd); if(v==null||v==='')continue; parts.push(`${MESES_ABREV[m]} ${ind.fmt?ind.fmt(v):v}`); }
+  return parts.join('   ·   ');
+}
+window.gerarPPT=async()=>{
+  if(typeof PptxGenJS==='undefined'){ toast('❌ Biblioteca de PPT não carregou'); return; }
+  const d=ultimoLancamento;
+  if(!d){ toast('Sem lançamento no mês selecionado'); return; }
+  const mes=parseInt(document.getElementById('sel-mes').value), ano=parseInt(document.getElementById('sel-ano').value);
+  const NAVY='1A2F4A', GOLD='C9A84C', WHITE='FFFFFF', SLATE='475569', LIGHT='F1F5F9';
+  const statColor={Ouro:'CA8A04',Prata:'6B7280',Bronze:'B45309',Fora:'DC2626','sem-dado':'94A3B8'};
+  const statLabel={Ouro:'🥇 OURO',Prata:'🥈 PRATA',Bronze:'🥉 BRONZE',Fora:'⚠️ FORA','sem-dado':'—'};
+  toast('⏳ Gerando apresentação...');
+  try {
+    // Carrega o ano inteiro para a evolução e o resumo
+    const todosAno={};
+    try { const snap=await getDocs(query(collection(db,colLancamentos()),where('ano','==',ano))); snap.docs.forEach(x=>{const dt=x.data();todosAno[dt.mes]=dt;}); } catch(e){}
+    const inds=INDICADORES.filter(i=>i.ativo!==false);
+    const hoje=new Date().toLocaleDateString('pt-BR');
+
+    const pptx=new PptxGenJS(); pptx.layout='LAYOUT_WIDE';
+    pptx.defineSlideMaster({ title:'FALCI', background:{color:WHITE},
+      objects:[{text:{text:'Falcioni Consultoria · IndiFal',options:{x:0.5,y:7.05,w:8,h:0.3,fontSize:9,color:'94A3B8'}}}] });
+    // cabeçalho navy padrão
+    const header=(sl,titulo)=>{ sl.addShape(pptx.ShapeType.rect,{x:0,y:0,w:13.33,h:1.05,fill:{color:NAVY}});
+      sl.addShape(pptx.ShapeType.rect,{x:0,y:1.05,w:13.33,h:0.06,fill:{color:GOLD}});
+      sl.addText(titulo,{x:0.5,y:0.15,w:12.3,h:0.75,fontSize:25,bold:true,color:GOLD,valign:'middle'}); };
+
+    // ── CAPA ──
+    let s=pptx.addSlide(); s.background={color:NAVY};
+    s.addShape(pptx.ShapeType.rect,{x:0,y:3.05,w:5,h:0.07,fill:{color:GOLD}});
+    s.addText('IndiFal',{x:0.6,y:1.9,w:12,h:1,fontSize:56,bold:true,color:GOLD});
+    s.addText(`Relatório de Indicadores de Desempenho`,{x:0.6,y:3.25,w:12,h:0.6,fontSize:24,color:WHITE});
+    s.addText(`${SETOR_LABEL[setorAtual]}  ·  ${MESES_NOME[mes]} / ${ano}`,{x:0.6,y:4.0,w:12,h:0.6,fontSize:20,color:'AAB4C4'});
+    s.addText(`Falcioni Consultoria  ·  gerado em ${hoje}`,{x:0.6,y:6.7,w:12,h:0.4,fontSize:12,color:'6B7A90'});
+
+    // ── RESUMO EXECUTIVO ──
+    const rs=pptx.addSlide(); rs.background={color:WHITE}; header(rs,'Resumo Executivo');
+    const tally={Ouro:0,Prata:0,Bronze:0,Fora:0,'sem-dado':0};
+    inds.forEach(ind=>{ const m=METAS_EQ[ind.key]; if(!m)return; const n=avaliar(ind.getValor(d),m); if(tally[n]!=null)tally[n]++; });
+    const pills=[['Ouro',tally.Ouro],['Prata',tally.Prata],['Bronze',tally.Bronze],['Fora',tally.Fora]];
+    pills.forEach(([k,v],i)=>{ const x=0.5+i*3.15;
+      rs.addShape(pptx.ShapeType.roundRect,{x,y:1.45,w:2.9,h:1.1,fill:{color:LIGHT},line:{color:statColor[k],width:1.5},rectRadius:0.08});
+      rs.addText(String(v),{x,y:1.55,w:2.9,h:0.6,fontSize:30,bold:true,color:statColor[k],align:'center'});
+      rs.addText(statLabel[k],{x,y:2.15,w:2.9,h:0.35,fontSize:12,bold:true,color:SLATE,align:'center'}); });
+    const rrows=[[{text:'Indicador',options:{bold:true,color:WHITE,fill:{color:NAVY}}},{text:'Valor',options:{bold:true,color:WHITE,fill:{color:NAVY},align:'center'}},{text:'Status',options:{bold:true,color:WHITE,fill:{color:NAVY},align:'center'}}]];
+    inds.forEach((ind,i)=>{ const val=ind.getValor(d), m=METAS_EQ[ind.key], n=avaliar(val,m);
+      const valTxt=(val==null||val==='')?'—':(ind.fmt?ind.fmt(val):String(val));
+      const fill=i%2?'FFFFFF':'F8FAFC';
+      rrows.push([{text:ind.label,options:{color:'1E293B',fill:{color:fill}}},{text:valTxt,options:{color:NAVY,bold:true,align:'center',fill:{color:fill}}},{text:m?statLabel[n]:'—',options:{color:statColor[n],bold:true,align:'center',fill:{color:fill}}}]); });
+    rs.addTable(rrows,{x:0.5,y:2.85,w:12.3,colW:[6.9,2.7,2.7],fontSize:12,rowH:0.28,border:{type:'solid',color:'E2E8F0',pt:0.5},valign:'middle',autoPage:true,autoPageCharWeight:-0.3});
+
+    // ── UM SLIDE POR INDICADOR ──
+    inds.forEach(ind=>{
+      const m=METAS_EQ[ind.key];
+      const val=ind.getValor(d), nota=avaliar(val,m);
+      const valTxt=(val==null||val==='')?'—':(ind.fmt?ind.fmt(val):String(val));
+      const sl=pptx.addSlide(); sl.background={color:WHITE}; header(sl,ind.label);
+      sl.addText(valTxt,{x:0.5,y:1.3,w:6.5,h:1,fontSize:44,bold:true,color:NAVY});
+      if(m) sl.addText(statLabel[nota],{x:6.9,y:1.5,w:5.9,h:0.7,fontSize:22,bold:true,color:statColor[nota],align:'right'});
+      // faixa de metas Bronze/Prata/Ouro
+      if(m){ const degraus=[['Bronze',m.bronze,'B45309'],['Prata',m.prata,'6B7280'],['Ouro',m.ouro,'CA8A04']];
+        degraus.forEach(([lb,vl,cor],i)=>{ const x=6.9+i*1.97;
+          sl.addShape(pptx.ShapeType.roundRect,{x,y:2.25,w:1.85,h:0.55,fill:{color:LIGHT},line:{color:cor,width:1},rectRadius:0.05});
+          sl.addText(`${lb}: ${vl}${m.unit||''}`,{x,y:2.25,w:1.85,h:0.55,fontSize:11,bold:true,color:cor,align:'center',valign:'middle'}); }); }
+      const det=detalhePPT(ind,d);
+      let yPlano=6.3;
+      if(det.length){
+        const rows=det.map(([l,v])=>[{text:l,options:{bold:true,color:NAVY,fill:{color:LIGHT}}},{text:v||'—',options:{color:'1E293B'}}]);
+        sl.addTable(rows,{x:0.5,y:3.05,w:12.3,colW:[3.4,8.9],fontSize:12,rowH:0.3,border:{type:'solid',color:'E2E8F0',pt:0.5},valign:'middle',autoPage:true,autoPageCharWeight:-0.3});
+      }
+      // evolução no ano
+      const evo=evoLinhaPPT(ind,todosAno);
+      if(evo){ sl.addText([{text:'Evolução no ano:  ',options:{bold:true,color:GOLD}},{text:evo,options:{color:SLATE}}],{x:0.5,y:yPlano,w:12.3,h:0.35,fontSize:11}); yPlano+=0.45; }
+      // plano de ação
+      const planos=planosDoIndicador(ind.label,mes,ano);
+      if(planos.length){
+        const txt=planos.map(p=>`• ${p.o_que||''}${p.quem?'   👤 '+p.quem:''}${p.quando?'   📅 '+p.quando:''}`).join('\n');
+        sl.addShape(pptx.ShapeType.roundRect,{x:0.5,y:yPlano,w:12.3,h:0.9,fill:{color:'FEF9EC'},line:{color:GOLD,width:1},rectRadius:0.05});
+        sl.addText([{text:'Plano de Ação\n',options:{bold:true,color:'B45309',fontSize:12}},{text:txt,options:{color:SLATE,fontSize:11}}],{x:0.7,y:yPlano+0.08,w:11.9,h:0.75,valign:'top'});
+      }
+    });
+
+    // ── EVOLUÇÃO ANUAL (meses × indicadores) ──
+    const mm=[]; for(let m2=1;m2<=12;m2++) if(todosAno[m2]) mm.push(m2);
+    if(mm.length){
+      const ev=pptx.addSlide(); ev.background={color:WHITE}; header(ev,`Evolução Anual · ${ano}`);
+      const head=[{text:'Indicador',options:{bold:true,color:WHITE,fill:{color:NAVY},fontSize:10}},...mm.map(m2=>({text:MESES_ABREV[m2],options:{bold:true,color:WHITE,fill:{color:NAVY},align:'center',fontSize:10}}))];
+      const body=inds.map((ind,i)=>{ const fill=i%2?'FFFFFF':'F8FAFC';
+        return [{text:ind.label,options:{color:'1E293B',fill:{color:fill},fontSize:9.5}},...mm.map(m2=>{ const dd=todosAno[m2]; const v=ind.getValor(dd); const n=avaliar(v,METAS_EQ[ind.key]); const t=(v==null||v==='')?'—':(ind.fmt?ind.fmt(v):String(v)); return {text:t,options:{color:statColor[n]||'1E293B',bold:n!=='sem-dado',align:'center',fill:{color:fill},fontSize:9}};})]; });
+      ev.addTable([head,...body],{x:0.4,y:1.35,w:12.5,fontSize:9,rowH:0.26,border:{type:'solid',color:'E2E8F0',pt:0.5},valign:'middle',autoPage:true,autoPageCharWeight:-0.3});
+    }
+
+    // ── POR PESSOA (só Consultoria — Comercial agora é Venda Geral) ──
+    if(setorAtual==='consultoria'){
+    const sp=pptx.addSlide(); sp.background={color:WHITE}; header(sp,'Por Consultora');
+    const cols = setorAtual==='comercial'
+      ? ['Vendedora','Venda Consult. (R$)','Cursos (insc.)','Palestras (R$)','Cafés']
+      : ['Consultora','Vendas','Postagens','Conhecimentos','Satisfação','Ajustes Ponto'];
+    const th=cols.map((c,i)=>({text:c,options:{bold:true,color:WHITE,fill:{color:NAVY},align:i?'center':'left'}}));
+    const trs=equipeDoDoc(d).map((c,idx)=>{ const cd=d[c.key]||{}; const fill=idx%2?'FFFFFF':'F8FAFC';
+      const cells = setorAtual==='comercial'
+        ? [c.nome, `R$ ${Number(cd.venda_consultoria||0).toLocaleString('pt-BR')}`, String(Number(cd.cursos_inscritos||0)), `R$ ${Number(cd.venda_palestras||0).toLocaleString('pt-BR')}`, String(Number(cd.cafes||0))]
+        : [c.nome, String(Number(cd.vendas||0)), String(Number(cd.postagens||0)), String(Number(cd.conhecimentos||0)), cd.satisfacao!=null?Number(cd.satisfacao).toFixed(1):'—', String(Number(cd.ajustes_ponto||0))];
+      return cells.map((t,i)=>({text:t,options:{color:i?'1E293B':NAVY,bold:i===0,align:i?'center':'left',fill:{color:fill}}}));
+    });
+    sp.addTable([th,...trs],{x:0.5,y:1.4,w:12.3,fontSize:13,rowH:0.4,border:{type:'solid',color:'E2E8F0',pt:0.5},valign:'middle'});
+    }
+
+    // ── PLANOS DE AÇÃO (consolidado) ──
+    const planosMes=todosPlanos.filter(p=>p.mes===mes&&p.ano===ano);
+    if(planosMes.length){
+      const pl=pptx.addSlide(); pl.background={color:WHITE}; header(pl,'Planos de Ação do Mês');
+      const ph=['Indicador','O quê?','Quem','Quando'].map((c,i)=>({text:c,options:{bold:true,color:WHITE,fill:{color:NAVY},align:i>=2?'center':'left'}}));
+      const pr=planosMes.map((p,idx)=>{ const fill=idx%2?'FFFFFF':'F8FAFC';
+        return [{text:canonIndicador(p.indicador)||'—',options:{color:NAVY,bold:true,fill:{color:fill}}},{text:p.o_que||'—',options:{color:'1E293B',fill:{color:fill}}},{text:p.quem||'—',options:{color:SLATE,align:'center',fill:{color:fill}}},{text:p.quando||'—',options:{color:SLATE,align:'center',fill:{color:fill}}}]; });
+      pl.addTable([ph,...pr],{x:0.5,y:1.4,w:12.3,colW:[3,5.3,2,2],fontSize:11,rowH:0.3,border:{type:'solid',color:'E2E8F0',pt:0.5},valign:'middle',autoPage:true,autoPageCharWeight:-0.3});
+    }
+
+    // ── ENCERRAMENTO ──
+    const fim=pptx.addSlide(); fim.background={color:NAVY};
+    fim.addShape(pptx.ShapeType.rect,{x:0,y:3.6,w:4,h:0.07,fill:{color:GOLD}});
+    fim.addText('Obrigado!',{x:0.6,y:2.6,w:12,h:1,fontSize:48,bold:true,color:GOLD});
+    fim.addText('Falcioni Consultoria  ·  IndiFal',{x:0.6,y:3.8,w:12,h:0.5,fontSize:18,color:'AAB4C4'});
+
+    await pptx.writeFile({fileName:`falcikpi_${setorAtual}_${MESES_ABREV[mes]}${ano}.pptx`});
+    toast('✅ Apresentação gerada!');
+  } catch(e){ toast('❌ Erro no PPT: '+e.message); }
+};
+
+// ── PLANOS ────────────────────────────────────────────────────
+async function carregarTodosPlanos() {
+  const snap=await getDocs(collection(db,colPlanos()));
+  todosPlanos=snap.docs.map(d=>({id:d.id,...d.data()}));
+  refreshPlanosView();
+}
+
+// ── ACOMPANHAMENTO DE PLANOS ──────────────────────────────────
+const ST_LABEL={pendente:'Pendente',executado:'Executado',parcial:'Parcial',nao_executado:'Não executado'};
+function statusPlano(p){ return p.status||'pendente'; }
+function badgeStatus(s){ return `<span class="st-chip st-${s}">${ST_LABEL[s]||s}</span>`; }
+function carregarAcompanhamento(){
+  const hoje=new Date();
+  const am=document.getElementById('acomp-mes'), aa=document.getElementById('acomp-ano');
+  if(am && !am.dataset.init){ am.value=hoje.getMonth()+1; aa.value=hoje.getFullYear(); am.dataset.init='1'; }
+  renderAcompanhamento();
+}
+function inputAcomp(id,label,val,ph){ return `<div class="form-group" style="margin-bottom:8px"><label style="font-size:.72rem">${label}</label><input id="${id}" value="${(val||'').replace(/"/g,'&quot;')}" placeholder="${ph||''}" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none"></div>`; }
+function inputAcompQuando(id,val){ const dt=id+'-dt'; const st='width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none'; return `<div class="form-group" style="margin-bottom:8px"><label style="font-size:.72rem">Quando?</label><input id="${id}" value="${(val||'').replace(/"/g,'&quot;')}" placeholder="Ex: Semanal ou uma data" style="${st}"><input type="date" id="${dt}" onchange="aplicarDataQuando('${id}','${dt}')" style="margin-top:6px;${st}"></div>`; }
+function cardAcomp(p){
+  const s=statusPlano(p);
+  const btns=['executado','parcial','nao_executado','pendente'].map(st=>
+    `<button class="st-btn ${st} ${s===st?'sel':''}" onclick="setStatusAcomp('${p.id}','${st}')">${ST_LABEL[st]}</button>`).join('');
+  return `<div class="acomp-card">
+    <div class="acomp-head">
+      <div class="acomp-ind">${p.indicador||'—'}</div>
+      ${badgeStatus(s)}
+    </div>
+    <div style="margin-top:10px">
+      <label style="font-size:.72rem;color:var(--gold);font-weight:700">O que foi planejado</label>
+      <textarea id="acomp-oque-${p.id}" rows="2" placeholder="Descreva a ação planejada..." style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none;margin-top:2px">${p.o_que||''}</textarea>
+    </div>
+    <div class="form-row" style="margin-top:8px">
+      ${inputAcomp('acomp-quem-'+p.id,'Quem?',p.quem,'Ex: Consultoras')}
+      ${inputAcompQuando('acomp-quando-'+p.id,p.quando)}
+    </div>
+    <div style="border-top:1px dashed var(--border);margin-top:6px;padding-top:10px">
+      <label style="font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;font-weight:700">Foi executado?</label>
+      <div class="st-btns">${btns}</div>
+      <textarea id="acomp-txt-${p.id}" placeholder="Comentário do acompanhamento (o que foi feito, por que não...)" rows="2" style="width:100%;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none">${p.acomp||''}</textarea>
+    </div>
+    <div style="display:flex;gap:8px;margin-top:8px">
+      <button class="btn-primary" onclick="salvarAcomp('${p.id}')" style="padding:7px 16px;font-size:.82rem">Salvar</button>
+      <button class="btn-del-plano" onclick="deletarPlano('${p.id}')" style="font-size:.82rem">🗑️ Excluir</button>
+    </div>
+  </div>`;
+}
+window.renderAcompanhamento=()=>{
+  const mes=parseInt(document.getElementById('acomp-mes').value);
+  const ano=parseInt(document.getElementById('acomp-ano').value);
+  const doMes=todosPlanos.filter(p=>p.mes===mes && p.ano===ano);
+  // Resumo do mês selecionado
+  const cont={executado:0,parcial:0,nao_executado:0,pendente:0};
+  doMes.forEach(p=>{cont[statusPlano(p)]=(cont[statusPlano(p)]||0)+1;});
+  document.getElementById('acomp-resumo').innerHTML = doMes.length ? `<div class="acomp-resumo">
+    ${['executado','parcial','nao_executado','pendente'].map(st=>`<div class="rz"><div class="acomp-rz-n">${cont[st]||0}</div><div class="acomp-rz-l">${ST_LABEL[st]}</div></div>`).join('')}
+  </div>` : '';
+  document.getElementById('acomp-pendentes').innerHTML='';
+  document.getElementById('acomp-mes-lista').innerHTML =
+    `<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap"><p class="section-title" style="margin:0">Planos de ${MESES_NOME[mes]}/${ano}</p>
+      <button class="btn-gold" onclick="abrirModalPlanoAcomp()">+ Novo plano</button></div>`+
+    (doMes.length? doMes.map(p=>cardAcomp(p)).join('') : `<div class="empty" style="padding:20px"><p>Nenhum plano de ação neste mês.<br>Adicione um pelo botão acima ou lá no Painel, no indicador desejado.</p></div>`);
+};
+window.abrirModalPlanoAcomp=()=>{
+  // reusa o modal de plano do Painel, já no mês/ano selecionado no Acompanhamento
+  const mes=document.getElementById('acomp-mes').value, ano=document.getElementById('acomp-ano').value;
+  abrirModalPlano();
+  document.getElementById('p-mes').value=mes; document.getElementById('p-ano').value=ano;
+};
+function updateAcompResumo(){
+  const mes=parseInt(document.getElementById('acomp-mes').value);
+  const ano=parseInt(document.getElementById('acomp-ano').value);
+  const doMes=todosPlanos.filter(p=>p.mes===mes && p.ano===ano);
+  const cont={executado:0,parcial:0,nao_executado:0,pendente:0};
+  doMes.forEach(p=>{cont[statusPlano(p)]=(cont[statusPlano(p)]||0)+1;});
+  const el=document.getElementById('acomp-resumo');
+  if(el) el.innerHTML = doMes.length ? `<div class="acomp-resumo">
+    ${['executado','parcial','nao_executado','pendente'].map(st=>`<div class="rz"><div class="acomp-rz-n">${cont[st]||0}</div><div class="acomp-rz-l">${ST_LABEL[st]}</div></div>`).join('')}
+  </div>` : '';
+}
+window.setStatusAcomp=(id,st)=>{
+  const p=todosPlanos.find(x=>x.id===id); if(!p) return;
+  p.status=st;
+  // Atualiza só o visual do card (sem re-render, pra não perder texto não salvo)
+  const card=document.getElementById('acomp-txt-'+id)?.closest('.acomp-card');
+  if(card){
+    card.querySelectorAll('.st-btn').forEach(b=>b.classList.toggle('sel', b.getAttribute('onclick').includes(`'${st}'`)));
+    const chip=card.querySelector('.st-chip'); if(chip){ chip.className='st-chip st-'+st; chip.textContent=ST_LABEL[st]; }
+  }
+  updateAcompResumo();
+};
+window.salvarAcomp=async(id)=>{
+  const p=todosPlanos.find(x=>x.id===id); if(!p) return;
+  const g=cid=>document.getElementById(cid)?.value??'';
+  const patch={
+    o_que:g('acomp-oque-'+id).trim(),
+    quem:g('acomp-quem-'+id).trim(),
+    quando:g('acomp-quando-'+id).trim(),
+    status:statusPlano(p),
+    acomp:g('acomp-txt-'+id).trim(),
+    avaliadoEm:new Date().toISOString(),
+  };
+  Object.assign(p,patch);
+  await setDoc(doc(db,colPlanos(),id),patch,{merge:true});
+  toast('✅ Plano e acompanhamento salvos!');
+  updateAcompResumo();
+  if(ultimoLancamento) renderIndicadoresList(ultimoLancamento);
+};
+
+let editandoPlanoId=null;
+
+window.abrirModalPlano=(indicadorLabel)=>{
+  editandoPlanoId=null;
+  document.querySelector('#modal-plano h3').textContent='📌 Novo Plano de Ação';
+  ['p-oque','p-quem','p-quando','p-quando-dt'].forEach(id=>{const el=document.getElementById(id); if(el) el.value='';});
+  document.getElementById('p-mes').value = document.getElementById('sel-mes').value;
+  document.getElementById('p-ano').value = document.getElementById('sel-ano').value;
+  document.getElementById('p-indicador').value = indicadorLabel||'';
+  ['p-mes','p-ano','p-indicador'].forEach(id=>document.getElementById(id).disabled=!!indicadorLabel);
+  document.getElementById('modal-plano').classList.add('open');
+};
+
+window.editarPlano=(id)=>{
+  const p=todosPlanos.find(x=>x.id===id); if(!p) return;
+  editandoPlanoId=id;
+  document.querySelector('#modal-plano h3').textContent='✏️ Editar Plano de Ação';
+  ['p-mes','p-ano','p-indicador'].forEach(id=>document.getElementById(id).disabled=false);
+  document.getElementById('p-mes').value       = p.mes||1;
+  document.getElementById('p-ano').value       = p.ano||2026;
+  document.getElementById('p-indicador').value = p.indicador||'';
+  document.getElementById('p-oque').value      = p.o_que||'';
+  document.getElementById('p-quem').value      = p.quem||'';
+  document.getElementById('p-quando').value    = p.quando||'';
+  const pqd=document.getElementById('p-quando-dt'); if(pqd) pqd.value='';
+  document.getElementById('modal-plano').classList.add('open');
+};
+
+window.salvarPlano=async()=>{
+  const plano={
+    mes:parseInt(document.getElementById('p-mes').value),
+    ano:parseInt(document.getElementById('p-ano').value),
+    indicador:document.getElementById('p-indicador').value,
+    o_que:document.getElementById('p-oque').value.trim(),
+    quem:document.getElementById('p-quem').value.trim(),
+    quando:document.getElementById('p-quando').value.trim(),
+  };
+  if(editandoPlanoId) {
+    // Editar existente
+    await setDoc(doc(db,colPlanos(),editandoPlanoId),{...plano,atualizadoEm:new Date().toISOString()},{merge:true});
+    const idx=todosPlanos.findIndex(p=>p.id===editandoPlanoId);
+    if(idx>=0) todosPlanos[idx]={...todosPlanos[idx],...plano};
+    toast('✅ Plano atualizado!');
+  } else {
+    // Novo
+    plano.criadoEm=new Date().toISOString();
+    const ref=await addDoc(collection(db,colPlanos()),plano);
+    todosPlanos.unshift({id:ref.id,...plano});
+    toast('✅ Plano salvo!');
+  }
+  editandoPlanoId=null;
+  fecharModal(); refreshPlanosView();
+  if(document.getElementById('tab-acomp')?.classList.contains('active')) renderAcompanhamento();
+};
+window.deletarPlano=async(id)=>{
+  if(!confirm('Remover este plano?')) return;
+  await deleteDoc(doc(db,colPlanos(),id));
+  todosPlanos=todosPlanos.filter(p=>p.id!==id);
+  refreshPlanosView(); toast('🗑️ Plano removido');
+  if(document.getElementById('tab-acomp')?.classList.contains('active')) renderAcompanhamento();
+};
+
+// ── HISTÓRICO ─────────────────────────────────────────────────
+window.switchHist=(mode,btn)=>{
+  document.querySelectorAll('.htog-btn').forEach(b=>b.classList.remove('active')); btn.classList.add('active');
+  document.getElementById('hist-mensal').style.display=mode==='mensal'?'':'none';
+  document.getElementById('hist-diario').style.display=mode==='diario'?'':'none';
+  if(mode==='diario') renderLancamentos();
+};
+
+async function carregarHistorico(ano) {
+  const snap=await getDocs(query(collection(db,colLancamentos()),where('ano','==',ano)));
+  const todos={};
+  snap.docs.forEach(d=>{const dt=d.data();todos[dt.mes]=dt;});
+  // Tabela genérica: Mês × indicadores do setor ativo (valor + cor de status por célula).
+  const inds=INDICADORES.filter(i=>i.ativo!==false);
+  const meses=[1,2,3,4,5,6,7,8,9,10,11,12].filter(m=>todos[m]);
+  const el=document.getElementById('hist-mensal-tabela');
+  if(!meses.length){ el.innerHTML=`<div class="empty" style="padding:20px"><p>Sem lançamentos em ${ano}.</p></div>`; return; }
+  const head=`<tr><th>Mês</th>${inds.map(i=>`<th>${i.label}</th>`).join('')}</tr>`;
+  const body=meses.map(m=>{
+    const d=todos[m];
+    const cels=inds.map(ind=>{
+      const v=ind.getValor(d); const nota=avaliar(v,METAS_EQ[ind.key]);
+      const txt=(v===null||v===undefined||v==='')?'—':(ind.fmt?ind.fmt(v):String(v));
+      return `<td><span class="bi-cell ${nota}">${txt}</span></td>`;
+    }).join('');
+    return `<tr><td>${MESES_ABREV[m]}/${String(ano).slice(2)}</td>${cels}</tr>`;
+  }).join('');
+  el.innerHTML=`<table class="bi-tabela"><thead>${head}</thead><tbody>${body}</tbody></table>`;
+}
+
+window.renderLancamentos=async()=>{
+  const mes=parseInt(document.getElementById('h-mes').value);
+  const ano=parseInt(document.getElementById('h-ano').value);
+  const lista=document.getElementById('lanc-lista');
+  lista.innerHTML='<div class="loading"><div class="spinner"></div>Carregando...</div>';
+  const snap=await getDocs(query(collection(db,colLancamentos()),where('mes','==',mes),where('ano','==',ano)));
+  if(!snap.docs.length){lista.innerHTML='<div class="empty"><div class="e-icon">📋</div><p>Sem lançamentos neste mês</p></div>';return;}
+  const th=t=>`<th style="padding:6px 8px;text-align:left;border-bottom:1px solid var(--border)">${t}</th>`;
+  lista.innerHTML=snap.docs.map(d=>{
+    const r=d.data(); const sat=getSatMedia(r);
+    let resumo, cols, rows;
+    if(setorAtual==='marketing'){
+      const pct=(p,e)=> (Number(p)>0? (Number(e||0)/Number(p)*100).toFixed(1)+'%':'—');
+      resumo=`Story: <strong>${pct(r.mkt_story_plan,r.mkt_story_exec)}</strong> · Feed: <strong>${pct(r.mkt_feed_plan,r.mkt_feed_exec)}</strong> · Visualizações: <strong>${visValor(r)!=null?visValor(r).toFixed(1)+'%':'—'}</strong><br>Tempo de Resposta: <strong>${r.mkt_tempo_qtd??'—'}</strong> · Ocorrências: <strong>${r.mkt_ocor_qtd??'—'}</strong>`;
+      cols=th('Indicador')+th('Valor');
+      const linhasM=[
+        ['Planejamento Story', pct(r.mkt_story_plan,r.mkt_story_exec)+` (${r.mkt_story_exec??'—'}/${r.mkt_story_plan??'—'})`],
+        ['Planejamento Feed', pct(r.mkt_feed_plan,r.mkt_feed_exec)+` (${r.mkt_feed_exec??'—'}/${r.mkt_feed_plan??'—'})`],
+        ['Visualizações', (visValor(r)!=null?visValor(r).toFixed(1)+'%':'—')+` (${(r.mkt_vis_entregou ?? r.mkt_vis_2500)??'—'}/${(r.mkt_vis_meta!=null&&r.mkt_vis_meta!=='')?r.mkt_vis_meta:(visMeta(r.mkt_vis_postagens)||'—')} · ${r.mkt_vis_postagens??'—'} post.)`],
+        ['Tempo de Resposta', (r.mkt_tempo_qtd??'—')+(r.mkt_tempo_desc?' — '+r.mkt_tempo_desc:'')],
+        ['Ocorrências', (r.mkt_ocor_qtd??'—')+(r.mkt_ocor_desc?' — '+r.mkt_ocor_desc:'')],
+      ];
+      rows=linhasM.map(([a,b])=>`<tr><td style="color:var(--primary);font-weight:700">${a}</td><td>${b}</td></tr>`).join('');
+    } else if(setorAtual==='comercial'){
+      resumo=`Ocorrências: <strong>${r.com_ocorrencias??'—'}</strong> · Satisfação: <strong>${sat!==null?sat.toFixed(2):'—'}</strong>`;
+      cols=th('Venda Consult. (R$)')+th('Cursos (insc.)')+th('Palestras (R$)')+th('Cafés');
+      const vc=somaVend(r,'venda_consultoria','com_venda_consultoria');
+      const ci=somaVend(r,'cursos_inscritos','com_cursos_inscritos');
+      const vp=somaVend(r,'venda_palestras','com_venda_palestras');
+      const cf=somaVend(r,'cafes','com_cafes');
+      rows=`<tr>
+        <td>${vc!=null?'R$ '+Number(vc).toLocaleString('pt-BR'):'—'}</td>
+        <td>${ci??'—'}</td>
+        <td>${vp!=null?'R$ '+Number(vp).toLocaleString('pt-BR'):'—'}</td>
+        <td>${cf??'—'}</td>
+      </tr>`;
+    } else {
+      const metaPct=r.meta_clientes_pct??(r.meta_clientes_qtd&&r.total_clientes?Math.round(r.meta_clientes_qtd/r.total_clientes*100):null);
+      resumo=`Horas: <strong>${r.controle_horas_pct!==null&&r.controle_horas_pct!==undefined?Number(r.controle_horas_pct).toFixed(1)+'%':'—'}</strong> ·
+        Iniciaram: <strong>${r.clientes_iniciaram??'—'}</strong> ·
+        Excederam: <strong>${r.clientes_excederam??'—'}</strong> ·
+        Pendentes: <strong>${r.clientes_pendentes??'—'}</strong><br>
+        Satisfação: <strong>${sat!==null?sat.toFixed(2):'—'}</strong> ·
+        Meta Clientes: <strong>${metaPct!==null?metaPct+'%':'—'}</strong>
+        ${r.destaques?.length?`· <span style="color:var(--gold)">⭐ ${r.destaques.length} destaque(s)</span>`:''}`;
+      cols=th('Consultora')+th('Vendas')+th('Postagens')+th('Conhecimentos')+th('Ajustes Ponto');
+      rows=equipeDoDoc(r).map(c=>{const cd=r[c.key]||{};return `<tr>
+        <td style="color:var(--primary);font-weight:700">${c.nome}</td>
+        <td>${cd.vendas??'—'}${cd.vendas_desc?' — '+cd.vendas_desc:''}</td>
+        <td>${cd.postagens??'—'}</td>
+        <td>${cd.conhecimentos??'—'}${cd.conhec_desc?' — '+cd.conhec_desc:''}</td>
+        <td>${cd.ajustes_ponto??'—'}</td>
+      </tr>`;}).join('');
+    }
+    return `<div style="background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:12px;padding:14px">
+      <div style="font-size:.78rem;color:var(--muted);margin-bottom:10px;line-height:1.7">${resumo}</div>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;font-size:.8rem;min-width:340px">
+          <thead><tr style="color:var(--muted)">${cols}</tr></thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </div>
+    </div>`;
+  }).join('');
+};
+
+// ── TABS ──────────────────────────────────────────────────────
+window.showTab=(tab,btn)=>{
+  document.querySelectorAll('.tab-content').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById(`tab-${tab}`).classList.add('active');
+  if(btn) btn.classList.add('active'); else document.querySelector('.tab-btn').classList.add('active');
+  if(tab==='historico') carregarHistorico(parseInt(document.getElementById('sel-ano').value));
+  if(tab==='dashboard') carregarDashboard();
+  if(tab==='acomp') carregarAcompanhamento();
+  if(tab==='lancar') carregarParaEditarSeExistir();
+};
+
+// ── CONFIG ────────────────────────────────────────────────────
+window.salvarSenhas=async()=>{
+  const c=document.getElementById('nova-senha-consultoria').value;
+  if(!c){ toast('Digite a nova senha'); return; }
+  const snap=await getDoc(doc(db,'config','senhas')); const atual=snap.exists()?snap.data():{};
+  atual[setorAtual]=c;
+  await setDoc(doc(db,'config','senhas'),atual);
+  document.getElementById('nova-senha-consultoria').value=''; toast(`✅ Senha do ${SETOR_LABEL[setorAtual]} atualizada!`);
+};
+
+// ── ÁREA GERENCIAL: UI ──────────────────────────────────────────
+window.desbloquearAdmin=async()=>{
+  const senha=document.getElementById('inp-senha-admin').value;
+  const err=document.getElementById('admin-err');
+  if(!senha){err.textContent='Digite a senha';return;}
+  try {
+    const snap=await getDoc(doc(db,'config','senhas'));
+    const senhas=snap.exists()?snap.data():{};
+    if(senha===(senhas.admin||'falcioniadmin2026')){
+      err.textContent='';
+      adminUnlocked=true;
+      document.getElementById('admin-locked').style.display='none';
+      document.getElementById('admin-unlocked').style.display='block';
+      renderIndicadoresAdmin();
+      renderColabAdmin();
+    } else err.textContent='Senha incorreta';
+  } catch(e){ err.textContent='Erro de conexão'; }
+};
+
+window.salvarSenhaAdmin=async()=>{
+  const c=document.getElementById('nova-senha-admin').value;
+  if(!c) return;
+  const snap=await getDoc(doc(db,'config','senhas')); const atual=snap.exists()?snap.data():{consultoria:'falcioni2026'};
+  atual.admin=c;
+  await setDoc(doc(db,'config','senhas'),atual);
+  document.getElementById('nova-senha-admin').value=''; toast('✅ Senha gerencial atualizada!');
+};
+
+// ── EDITOR DE INDICADORES ───────────────────────────────────────
+function renderIndicadoresAdmin() {
+  document.getElementById('admin-indicadores-lista').innerHTML=INDICADORES.map(ind=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <input type="text" id="ai-${ind.key}-label" value="${ind.label}" style="flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none">
+      <label style="display:flex;align-items:center;gap:4px;font-size:.78rem;color:var(--muted);white-space:nowrap">
+        <input type="checkbox" id="ai-${ind.key}-ativo" ${ind.ativo!==false?'checked':''}> Ativo
+      </label>
+    </div>`).join('');
+}
+window.salvarIndicadoresAdmin=async()=>{
+  const overrides={};
+  INDICADORES.forEach(ind=>{
+    const labelInput=document.getElementById(`ai-${ind.key}-label`);
+    const ativoInput=document.getElementById(`ai-${ind.key}-ativo`);
+    const label=(labelInput.value||'').trim()||ind.labelPadrao;
+    const ativo=ativoInput.checked;
+    overrides[ind.key]={label,ativo};
+    ind.label=label; ind.ativo=ativo;
+  });
+  await setDoc(doc(db,'config',docConfig('indicadores_admin')),overrides);
+  toast('✅ Indicadores salvos!');
+  refreshPlanosView();
+};
+
+// ── EDITOR DE COLABORADORAS ─────────────────────────────────────
+let colabDraft=[];
+function renderColabAdmin() {
+  colabDraft=rosterAtual.map(c=>({...c})); // gerencia a equipe VIGENTE (agosto/2026 em diante)
+  renderColabRows();
+}
+function renderColabRows() {
+  document.getElementById('admin-colab-lista').innerHTML=colabDraft.map((c,i)=>`
+    <div style="display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
+      <input type="text" value="${c.nome}" placeholder="Nome" oninput="atualizarColabDraft(${i},'nome',this.value)" style="flex:1;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none">
+      <input type="text" value="${c.ini}" placeholder="Iniciais" maxlength="3" oninput="atualizarColabDraft(${i},'ini',this.value.toUpperCase())" style="width:64px;padding:8px 10px;border-radius:8px;border:1.5px solid var(--border);background:var(--card2);color:var(--text);font-size:.85rem;outline:none;text-align:center">
+      <button onclick="removerColabRow(${i})" style="background:none;border:1px solid #FCA5A5;color:var(--danger);border-radius:6px;padding:6px 9px;cursor:pointer">🗑️</button>
+    </div>`).join('');
+}
+window.atualizarColabDraft=(i,campo,val)=>{
+  if(colabDraft[i]) colabDraft[i][campo]=val;
+};
+window.adicionarColabRow=()=>{
+  colabDraft.push({key:null,nome:'',ini:''});
+  renderColabRows();
+};
+window.removerColabRow=(i)=>{
+  colabDraft.splice(i,1);
+  renderColabRows();
+};
+window.salvarColaboradores=async()=>{
+  const usados=new Set();
+  const lista=colabDraft.filter(c=>c.nome.trim()).map(c=>{
+    let key=c.key||slugify(c.nome)||'colab';
+    let base=key,n=2;
+    while(usados.has(key)){key=`${base}${n++}`;}
+    usados.add(key);
+    return {key, nome:c.nome.trim(), ini:(c.ini||c.nome.trim().substring(0,2)).toUpperCase()};
+  });
+  if(!lista.length){toast('❌ Adicione pelo menos uma colaboradora');return;}
+  await setDoc(doc(db,'config',docConfig('colaboradores')),{lista});
+  rosterAtual = lista.map(c=>({...c}));
+  CONSULTORAS.length=0; lista.forEach(c=>CONSULTORAS.push({...c}));
+  if(setorAtual==='consultoria'){ buildConsultSections(); buildDestaquesForm(); }
+  if(ultimoLancamento){
+    renderIndicadoresList(ultimoLancamento);
+    if(setorAtual==='consultoria'){ renderConsultGrid(ultimoLancamento); renderDestaques(ultimoLancamento); }
+  }
+  toast('✅ Colaboradoras salvas!');
+};
+window.copiarApi=()=>navigator.clipboard.writeText(document.getElementById('api-url').textContent).then(()=>toast('📋 URL copiada!'));
+
+// ── COMPATIBILIDADE HISTÓRICA getSatMedia já exportada acima ──
+</script>
+
+<script>
+// Registra o service worker e recarrega sozinho quando sai uma versão nova (evita cache preso).
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('/sw.js').then(reg=>{
+    reg.addEventListener('updatefound',()=>{
+      const nw=reg.installing;
+      if(!nw) return;
+      nw.addEventListener('statechange',()=>{
+        if(nw.state==='installed' && navigator.serviceWorker.controller){ location.reload(); }
+      });
+    });
+    setInterval(()=>{ reg.update().catch(()=>{}); }, 60000); // checa atualização a cada 1 min
+  }).catch(()=>{});
+  let recarregando=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(recarregando) return; recarregando=true; location.reload(); });
+}
+setTimeout(()=>document.getElementById('splash-bar').style.width='100%',100);
+setTimeout(()=>{const s=document.getElementById('splash');s.style.opacity='0';setTimeout(()=>{s.style.display='none';document.getElementById('screen-login').style.display='flex';},600);},2500);
+</script>
+</body>
+</html>
